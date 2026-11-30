@@ -135,7 +135,7 @@ export async function GET(request: Request) {
         rating: parseFloat(item.rating || "5.0"),
         reviewCount: reviews.length > 0 ? reviews.length : (item.reviewCount || item.review_count || 1),
         images: fourImages,
-        lookbookImages: lookbookImages.length > 0 ? lookbookImages : (item.lookbookImages || [fourImages[2], fourImages[3]]),
+        lookbookImages: lookbookImages.length > 0 ? lookbookImages : (item.lookbookImages || []),
         shipping: (parsedDetails && parsedDetails.shipping) || item.shipping || {
           discount: "Complimentary Delivery",
           package: "Atelier Silk Protective Packaging",

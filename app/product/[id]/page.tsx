@@ -758,43 +758,6 @@ export default function ProductPage({
             );
           })()}
 
-          {lookbookImagesList.length > 0 && (
-            <div className="mt-20 border-t border-line pt-16">
-              <div className="flex flex-col items-start gap-2 mb-8">
-                <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-grey">
-                  Editorial Perspective & Atelier Archive
-                </span>
-                <h2 className="font-serif text-[clamp(24px,3vw,38px)] font-normal text-ink uppercase tracking-wide">
-                  Lookbook & Detail Studies
-                </h2>
-                <p className="text-grey text-xs tracking-wider max-w-xl font-light">
-                  Architectural drapery, handloom embroideries, and craftsmanship close-ups captured in our atelier.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {lookbookImagesList.map((extraImg, idx) => (
-                  <div
-                    key={idx}
-                    className="relative aspect-[9/16] w-full bg-phBg overflow-hidden border border-line group"
-                  >
-                    <Image
-                      src={extraImg}
-                      alt={`${product.title} lookbook perspective ${idx + 1}`}
-                      fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 25vw"
-                      unoptimized={typeof extraImg === "string" && (extraImg.startsWith("http") || extraImg.startsWith("/uploads/"))}
-                    />
-                    <div className="absolute bottom-3 left-3 bg-paper/90 px-2 py-0.5 border border-line text-[9px] uppercase tracking-widest text-grey">
-                      Archive 0{idx + 1}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
           {recommendations.length > 0 && (
             <div className="mt-24 pt-16 border-t border-line">
               <div className="text-center space-y-2 mb-12">
