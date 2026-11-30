@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:standalone": "next build && cp -r .next/static .next/standalone/.next/",
+    "package:deploy": "next build && cp -r .next/static .next/standalone/.next/ && (cd .next/standalone && zip -r -q ../../deploy.zip .)",
     "start": "next start",
     "lint": "eslint"
   },
