@@ -100,7 +100,15 @@ export default function Collections({ categories: initialCategories }: Collectio
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 min-[900px]:grid-cols-5 gap-3 sm:gap-4 min-[900px]:gap-6">
+        <div
+          className={
+            items.length === 1
+              ? "flex justify-center w-full"
+              : items.length === 2
+              ? "grid grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto gap-4 sm:gap-6 w-full"
+              : "grid grid-cols-2 sm:grid-cols-3 min-[900px]:grid-cols-5 gap-3 sm:gap-4 min-[900px]:gap-6"
+          }
+        >
           {items.map((cat, idx) => {
             const delay = `${idx * 100}ms`;
             const transform = prefersReducedMotion
@@ -124,7 +132,9 @@ export default function Collections({ categories: initialCategories }: Collectio
                   transition,
                   willChange: prefersReducedMotion ? "opacity" : "transform, opacity",
                 }}
-                className="flex flex-col group"
+                className={`flex flex-col group ${
+                  items.length === 1 ? "w-full max-w-[340px] sm:max-w-[400px]" : ""
+                }`}
               >
                 <Link href={href} className="block w-full">
                   <div className="glass-card w-full relative aspect-[2/3] overflow-hidden bg-zinc-950 shadow-sm group-hover:shadow-xl transition-all duration-500">

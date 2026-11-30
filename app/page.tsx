@@ -64,12 +64,16 @@ export default async function HomePage() {
   const video1 = (rampVideos.video_1 as Record<string, any>) || {};
   const video2 = (rampVideos.video_2 as Record<string, any>) || {};
 
+  const gownCategories = categories.filter(
+    (c) => c.key === "gown" || c.title?.toLowerCase() === "gown"
+  );
+
   let featuredProducts: Array<{ id: string; name: string; price: string; image?: string; href: string }> = [];
   let patronItems = undefined;
 
   try {
     const rawProducts = await sql`
-      SELECT p.id, p.title, p.price, p.is_patron as "isPatron",
+      SELECT p.id, p.title, p.price, p.category, p.is_patron as "isPatron",
              p.patron_quote as "patronQuote", p.patron_author as "patronAuthor",
              (
                SELECT image_url 
@@ -83,8 +87,14 @@ export default async function HomePage() {
       ORDER BY p.created_at DESC
     `;
 
-    if (rawProducts && rawProducts.length > 0) {
-      featuredProducts = rawProducts.map((p) => ({
+    const gownProducts = rawProducts.filter(
+      (p) =>
+        (p.category && String(p.category).toLowerCase() === "gown") ||
+        (p.title && String(p.title).toLowerCase().includes("gown"))
+    );
+
+    if (gownProducts && gownProducts.length > 0) {
+      featuredProducts = gownProducts.map((p) => ({
         id: String(p.id),
         name: p.title,
         price: p.price || "Haute Couture",
@@ -93,7 +103,7 @@ export default async function HomePage() {
         isPatron: true,
       }));
 
-      patronItems = rawProducts.map((p) => ({
+      patronItems = gownProducts.map((p) => ({
         id: String(p.id),
         productId: String(p.id),
         title: p.title,
@@ -116,7 +126,7 @@ export default async function HomePage() {
           <FeaturedRelease {...featured} items={featuredProducts} />
         )}
         <RampVideoOne {...video1} />
-        <Collections categories={categories} />
+        <Collections categories={gownCategories.length > 0 ? gownCategories : categories} />
         {founder.is_visible !== false && <Founder {...founder} />}
         {gallery.is_visible !== false && <FeaturedGallery {...gallery} />}
         <RampVideoTwo {...video2} />
