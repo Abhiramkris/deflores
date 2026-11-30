@@ -79,33 +79,28 @@ export default async function HomePage() {
                LIMIT 1
              ) as "imageUrl"
       FROM products p
-      WHERE p.deleted_at IS NULL
-      ORDER BY p.is_patron DESC, p.created_at DESC
-      LIMIT 12
+      WHERE p.deleted_at IS NULL AND p.is_patron = true
+      ORDER BY p.created_at DESC
     `;
 
     if (rawProducts && rawProducts.length > 0) {
-      const patronOnly = rawProducts.filter((p) => Boolean(p.isPatron));
-      const chosen = patronOnly.length > 0 ? patronOnly : rawProducts;
-
-      featuredProducts = chosen.map((p) => ({
+      featuredProducts = rawProducts.map((p) => ({
         id: String(p.id),
         name: p.title,
         price: p.price || "Haute Couture",
         image: p.imageUrl || undefined,
         href: `/product/${p.id}`,
+        isPatron: true,
       }));
 
-      if (patronOnly.length > 0) {
-        patronItems = patronOnly.map((p) => ({
-          id: String(p.id),
-          productId: String(p.id),
-          title: p.title,
-          quote: p.patronQuote || "“The silhouette and craftsmanship fit like a second skin.”",
-          author: p.patronAuthor || "Patron of De Flores",
-          image: p.imageUrl || "/crop_green.png",
-        }));
-      }
+      patronItems = rawProducts.map((p) => ({
+        id: String(p.id),
+        productId: String(p.id),
+        title: p.title,
+        quote: p.patronQuote || "“The silhouette and craftsmanship fit like a second skin.”",
+        author: p.patronAuthor || "Patron of De Flores",
+        image: p.imageUrl || undefined,
+      }));
     }
   } catch (err) {
     console.warn("Patron / featured products query:", err);
@@ -117,13 +112,15 @@ export default async function HomePage() {
       <main>
         {hero.is_visible !== false && <Hero {...hero} />}
         {story.is_visible !== false && <Story {...story} />}
-        {featured.is_visible !== false && <FeaturedRelease {...featured} items={featuredProducts} />}
+        {featured.is_visible !== false && featuredProducts.length > 0 && (
+          <FeaturedRelease {...featured} items={featuredProducts} />
+        )}
         <RampVideoOne {...video1} />
         <Collections categories={categories} />
         {founder.is_visible !== false && <Founder {...founder} />}
         {gallery.is_visible !== false && <FeaturedGallery {...gallery} />}
         <RampVideoTwo {...video2} />
-        {patrons.is_visible !== false && (
+        {patrons.is_visible !== false && patronItems && patronItems.length > 0 && (
           <Testimonials
             eyebrow={typeof patrons.eyebrow === "string" ? patrons.eyebrow : undefined}
             title={typeof patrons.title === "string" ? patrons.title : undefined}

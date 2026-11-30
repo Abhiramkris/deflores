@@ -22,17 +22,6 @@ interface FeaturedReleaseProps {
   items?: FeaturedReleaseProduct[];
 }
 
-const DEFAULT_ITEMS: FeaturedReleaseProduct[] = [
-  { id: "1", name: "The Coral Bloom Lehenga", price: "Rs. 527,990", image: "/crop_green.png", href: "/collections/all" },
-  { id: "2", name: "Garden of Wilderness Gown", price: "Rs. 421,990", image: "/crop_white.png", href: "/collections/all" },
-  { id: "3", name: "The Tuscan Sunset Saree", price: "Rs. 307,490", image: "/crop_red.png", href: "/collections/all" },
-  { id: "4", name: "Lavender Court Sherwani", price: "Rs. 560,990", image: "/crop_yellow.png", href: "/collections/all" },
-  { id: "5", name: "Royal Ivory Anarkali", price: "Rs. 385,490", image: "/crop_pink.png", href: "/collections/all" },
-  { id: "6", name: "Midnight Velvet Bandhgala", price: "Rs. 489,990", image: "/crop_blue.png", href: "/collections/all" },
-  { id: "7", name: "Emerald Cascade Saree", price: "Rs. 342,000", image: "/crop_green.png", href: "/collections/all" },
-  { id: "8", name: "Rose Quartz Embroidered Cape", price: "Rs. 298,500", image: "/crop_red.png", href: "/collections/all" },
-];
-
 export default function FeaturedRelease({
   eyebrow = "FEATURED RELEASE",
   headline = "OUR PATRONS",
@@ -45,9 +34,7 @@ export default function FeaturedRelease({
   const [isInView, setIsInView] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
   const [animDone, setAnimDone] = useState(false);
-  const [products, setProducts] = useState<FeaturedReleaseProduct[]>(
-    items && items.length > 0 ? items : DEFAULT_ITEMS
-  );
+  const [products, setProducts] = useState<FeaturedReleaseProduct[]>(items || []);
 
   useEffect(() => {
     if (items && items.length > 0) {
@@ -59,22 +46,21 @@ export default function FeaturedRelease({
       try {
         const res = await fetch("/api/products?patron=true");
         const data = await res.json();
-        let list = Array.isArray(data) ? data : data.products || [];
-        if (list.length === 0) {
-          const resAll = await fetch("/api/products");
-          const dataAll = await resAll.json();
-          list = Array.isArray(dataAll) ? dataAll : dataAll.products || [];
-        }
+        const list = Array.isArray(data) ? data : data.products || [];
         if (list.length > 0) {
-          const mapped: FeaturedReleaseProduct[] = list.map((p: any) => ({
-            id: String(p.id),
-            name: p.title || p.name,
-            price: p.price || "Haute Couture",
-            image: p.thumbnail || p.images?.[0] || p.imageUrl || p.image,
-            href: `/product/${p.id}`,
-            isPatron: Boolean(p.isPatron),
-          }));
+          const mapped: FeaturedReleaseProduct[] = list
+            .filter((p: any) => Boolean(p.isPatron))
+            .map((p: any) => ({
+              id: String(p.id),
+              name: p.title || p.name,
+              price: p.price || "Haute Couture",
+              image: p.thumbnail || p.images?.[0] || p.imageUrl || p.image,
+              href: `/product/${p.id}`,
+              isPatron: true,
+            }));
           setProducts(mapped);
+        } else {
+          setProducts([]);
         }
       } catch (err) {
         console.warn("Failed to fetch patron products on client:", err);
@@ -126,21 +112,9 @@ export default function FeaturedRelease({
   };
 
   const shouldAnimate = isInView && !hasScrolled && !animDone;
+  const displayProducts = products;
 
-  const displayProducts =
-    products.length > 0 && products.length < 4
-      ? [
-          ...products,
-          ...DEFAULT_ITEMS.filter(
-            (d) =>
-              !products.some(
-                (p) => p.id === d.id || p.name.toLowerCase() === d.name.toLowerCase()
-              )
-          ).slice(0, 8 - products.length),
-        ]
-      : products.length > 0
-      ? products
-      : DEFAULT_ITEMS;
+  if (displayProducts.length === 0) return null;
 
   return (
     <section
@@ -168,30 +142,34 @@ export default function FeaturedRelease({
           >
             {subhead_link_text}
           </Link>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Scroll previous patron cards"
-              onClick={() => scroll("left")}
-              className="w-8 h-8 border border-line flex items-center justify-center hover:border-ink hover:text-ink text-grey transition-colors text-[13px]"
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              aria-label="Scroll next patron cards"
-              onClick={() => scroll("right")}
-              className="w-8 h-8 border border-line flex items-center justify-center hover:border-ink hover:text-ink text-grey transition-colors text-[13px]"
-            >
-              →
-            </button>
-          </div>
+          {displayProducts.length > 3 && (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Scroll previous patron cards"
+                onClick={() => scroll("left")}
+                className="w-8 h-8 border border-line flex items-center justify-center hover:border-ink hover:text-ink text-grey transition-colors text-[13px]"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll next patron cards"
+                onClick={() => scroll("right")}
+                className="w-8 h-8 border border-line flex items-center justify-center hover:border-ink hover:text-ink text-grey transition-colors text-[13px]"
+              >
+                →
+              </button>
+            </div>
+          )}
         </div>
 
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="w-full overflow-x-auto snap-x snap-mandatory flex gap-4 min-[900px]:gap-6 pb-4 scrollbar-none"
+          className={`w-full overflow-x-auto snap-x snap-mandatory flex gap-4 min-[900px]:gap-6 pb-4 scrollbar-none ${
+            displayProducts.length <= 3 ? "justify-center" : "justify-start"
+          }`}
         >
           {displayProducts.map((item, idx) => {
             const productHref = item.href || (item.id ? `/product/${item.id}` : subhead_link_href);

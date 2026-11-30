@@ -16,36 +16,14 @@ interface TestimonialsProps {
   items?: PatronItem[];
 }
 
-const DEFAULT_PATRONS: PatronItem[] = [
-  {
-    quote: "“The fit was unreal — I didn't need a single alteration for my reception evening.”",
-    author: "Meera K., Bridal Client",
-    title: "Mint Sequin Lehenga",
-    image: "/crop_green.png",
-    productId: "1",
-  },
-  {
-    quote: "“Every detail felt considered. It's the first time an outfit felt truly bespoke and mine.”",
-    author: "Aditi R., Occasion Wear",
-    title: "Ivory Embroidered Festive Chic",
-    image: "/crop_white.png",
-    productId: "2",
-  },
-  {
-    quote: "“From initial consultation to final fitting, De Flores made the process feel completely effortless.”",
-    author: "Priya S., Pret Collection",
-    title: "Scarlet Draped Georgette Gown",
-    image: "/crop_red.png",
-    productId: "3",
-  },
-];
-
 export default function Testimonials({
   eyebrow = "IN THEIR WORDS",
   title = "What our patrons say.",
   items,
 }: TestimonialsProps) {
-  const displayItems = items && items.length > 0 ? items : DEFAULT_PATRONS;
+  const displayItems = items || [];
+
+  if (displayItems.length === 0) return null;
 
   return (
     <section
@@ -65,7 +43,15 @@ export default function Testimonials({
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 min-[900px]:grid-cols-3 gap-8 min-[900px]:gap-10">
+        <div
+          className={`grid grid-cols-1 ${
+            displayItems.length === 1
+              ? "max-w-xl mx-auto"
+              : displayItems.length === 2
+              ? "sm:grid-cols-2 max-w-4xl mx-auto"
+              : "min-[900px]:grid-cols-3"
+          } gap-8 min-[900px]:gap-10`}
+        >
           {displayItems.map((item, idx) => (
             <div
               key={idx}

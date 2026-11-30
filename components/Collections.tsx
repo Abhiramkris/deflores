@@ -82,22 +82,25 @@ export default function Collections({ categories: initialCategories }: Collectio
     <section
       ref={sectionRef}
       aria-labelledby="collections-heading"
-      className="relative w-full py-12 sm:py-16 min-[900px]:py-24 border-t border-line overflow-hidden bg-paper"
+      className="relative w-full py-14 sm:py-20 min-[900px]:py-28 border-t border-zinc-200/80 overflow-hidden bg-white"
     >
-      <div aria-hidden="true" className="floral-bg-wrapper" />
-      <div aria-hidden="true" className="floral-gradient-overlay" />
+      <div aria-hidden="true" className="floral-bg-wrapper opacity-[0.04]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-white via-white/85 to-white pointer-events-none" />
 
       <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-6 min-[900px]:px-12 flex flex-col gap-10">
-        <div className="text-center">
+        <div className="text-center flex flex-col items-center gap-2">
           <span
             id="collections-heading"
-            className="text-[11px] uppercase tracking-[0.18em] font-medium text-grey"
+            className="text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-semibold text-coral block"
           >
-            EXPLORE * OUR COLLECTIONS
+            EXPLORE OUR ATELIER
           </span>
+          <h2 className="font-serif text-[clamp(26px,3.5vw,44px)] font-normal text-zinc-950 tracking-tight">
+            Signature Collections
+          </h2>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 min-[900px]:grid-cols-5 gap-3 sm:gap-4 min-[900px]:gap-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 min-[900px]:grid-cols-5 gap-3 sm:gap-4 min-[900px]:gap-6">
           {items.map((cat, idx) => {
             const delay = `${idx * 100}ms`;
             const transform = prefersReducedMotion
@@ -121,59 +124,56 @@ export default function Collections({ categories: initialCategories }: Collectio
                   transition,
                   willChange: prefersReducedMotion ? "opacity" : "transform, opacity",
                 }}
-                className="flex flex-col gap-3 group"
+                className="flex flex-col group"
               >
                 <Link href={href} className="block w-full">
-                  <div className="glass-card w-full relative aspect-[2/3] overflow-hidden bg-zinc-100">
+                  <div className="glass-card w-full relative aspect-[2/3] overflow-hidden bg-zinc-950 shadow-sm group-hover:shadow-xl transition-all duration-500">
                     {cat.image ? (
                       <>
                         <Image
                           src={cat.image}
                           alt={cat.title}
                           fill
-                          className="object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                          className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                           sizes="(max-width: 640px) 50vw, (max-width: 900px) 33vw, 20vw"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-                        {cat.tag && (
-                          <span className="absolute top-2 left-2 text-[8px] font-bold tracking-widest uppercase bg-black/60 text-white px-2 py-0.5 backdrop-blur-xs">
-                            {cat.tag}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/25 pointer-events-none transition-opacity duration-300 group-hover:from-black/95" />
+
+                        <div className="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 right-2.5 sm:right-3 flex items-center justify-between z-10 pointer-events-none">
+                          {cat.tag && (
+                            <span className="text-[8px] sm:text-[9px] font-bold tracking-[0.2em] uppercase bg-black/60 text-white/90 px-2 py-0.5 backdrop-blur-md border border-white/10">
+                              {cat.tag}
+                            </span>
+                          )}
+                          {cat.num && (
+                            <span className="text-[9px] sm:text-[10px] font-mono text-white/90 bg-black/60 px-1.5 py-0.5 backdrop-blur-md border border-white/10 ml-auto">
+                              {cat.num}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 min-[900px]:p-5 flex flex-col gap-1 z-10 text-left pointer-events-none">
+                          <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.25em] font-semibold text-coral block drop-shadow-xs">
+                            CATEGORY
                           </span>
-                        )}
-                        {cat.num && (
-                          <span className="absolute top-2 right-2 text-[9px] font-mono text-white/80">
-                            {cat.num}
-                          </span>
-                        )}
+                          <h3 className="font-serif text-[18px] sm:text-[22px] min-[900px]:text-[26px] text-white font-normal uppercase tracking-[0.06em] leading-tight drop-shadow-md">
+                            {cat.title}
+                          </h3>
+                          <div className="flex items-center justify-between pt-1.5 sm:pt-2 mt-1 border-t border-white/20">
+                            <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-white/80 font-light">
+                              {subCount > 0 ? `${subCount} ${subCount === 1 ? "Style" : "Styles"}` : "Couture Pieces"}
+                            </span>
+                            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em] font-medium text-coral group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
+                              Explore →
+                            </span>
+                          </div>
+                        </div>
                       </>
                     ) : (
                       <Placeholder ratio="2/3" label={cat.title.toUpperCase()} />
                     )}
                   </div>
                 </Link>
-
-                <div className="flex flex-col gap-0.5 pt-1">
-                  <div className="flex items-center justify-between">
-                    <Link
-                      href={href}
-                      className="text-[13px] font-medium text-ink uppercase tracking-[0.05em] hover:text-coral transition-colors"
-                    >
-                      {cat.title}
-                    </Link>
-                    <Link
-                      href={href}
-                      className="text-[12px] text-coral hover:underline font-medium"
-                    >
-                      Explore →
-                    </Link>
-                  </div>
-
-                  {subCount > 0 && (
-                    <span className="text-[10px] text-zinc-400 tracking-wider uppercase">
-                      {subCount} {subCount === 1 ? "Style" : "Styles"}
-                    </span>
-                  )}
-                </div>
               </div>
             );
           })}

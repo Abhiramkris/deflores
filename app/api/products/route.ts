@@ -170,16 +170,25 @@ export async function GET(request: Request) {
     const searchParam = searchParams.get("search");
     const patronOnly = searchParams.get("patron") === "true";
 
-    const list = await sql`
-      SELECT id, title, price, category, subcategory, badge, gender, occasion, fabric, craft,
-             is_patron as is_patron, patron_quote as patron_quote, patron_author as patron_author,
-             description, colors, sizes, rating, review_count
-      FROM products
-      WHERE deleted_at IS NULL
-      ORDER BY created_at DESC
-    `;
+    const list = patronOnly
+      ? await sql`
+          SELECT id, title, price, category, subcategory, badge, gender, occasion, fabric, craft,
+                 is_patron as is_patron, patron_quote as patron_quote, patron_author as patron_author,
+                 description, colors, sizes, rating, review_count
+          FROM products
+          WHERE deleted_at IS NULL AND is_patron = true
+          ORDER BY created_at DESC
+        `
+      : await sql`
+          SELECT id, title, price, category, subcategory, badge, gender, occasion, fabric, craft,
+                 is_patron as is_patron, patron_quote as patron_quote, patron_author as patron_author,
+                 description, colors, sizes, rating, review_count
+          FROM products
+          WHERE deleted_at IS NULL
+          ORDER BY created_at DESC
+        `;
 
-    const activeList: any[] = list.length > 0 ? list : (defaultProducts as any[]);
+    const activeList: any[] = patronOnly ? list : (list.length > 0 ? list : (defaultProducts as any[]));
 
     const listWithImages = [];
     for (const item of activeList) {
