@@ -83,6 +83,27 @@ async function getCollectionProducts(slug: string, cat: Category | null): Promis
   }
 }
 
+export async function generateStaticParams() {
+  try {
+    const cats = await getCategories();
+    const slugs = new Set(["all", "gown", "lehenga", "saree", "party-wears", "mens-wear", "new-arrivals"]);
+    for (const c of cats) {
+      if (c.key) slugs.add(c.key);
+    }
+    return Array.from(slugs).map((slug) => ({ slug }));
+  } catch {
+    return [
+      { slug: "all" },
+      { slug: "gown" },
+      { slug: "lehenga" },
+      { slug: "saree" },
+      { slug: "party-wears" },
+      { slug: "mens-wear" },
+      { slug: "new-arrivals" },
+    ];
+  }
+}
+
 export async function generateMetadata({
   params,
 }: {

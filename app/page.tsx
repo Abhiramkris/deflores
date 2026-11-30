@@ -19,8 +19,6 @@ import { getHomepageData } from "../lib/cms";
 import { getCategories } from "../lib/categories";
 import { sql } from "./lib/db";
 
-export const dynamic = "force-dynamic";
-
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getHomepageData();
   const seo = data.seo || {};

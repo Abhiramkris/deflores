@@ -1,11 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
-  experimental: {
-    proxyClientMaxBodySize: "200mb",
-  },
+  output: "export",
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
@@ -20,15 +18,6 @@ const nextConfig: NextConfig = {
         hostname: "**",
       },
     ],
-  },
-  async redirects() {
-    return [
-      {
-        source: "/collections",
-        destination: "/explore",
-        permanent: false,
-      },
-    ];
   },
 };
 
