@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Nav from "../../components/Nav";
 import Footer from "../../components/Footer";
+import { apiUrl, productHref } from "../../lib/api";
 
 interface Product {
   id: string;
@@ -60,7 +61,7 @@ export default function ExplorePage() {
     const fetchCatalog = async () => {
       try {
         setLoading(true);
-        const res = await fetch("/api/products");
+        const res = await fetch(apiUrl("/api/products"));
         const data = await res.json();
         if (data.success && Array.isArray(data.products)) {
           setProducts(data.products);
@@ -415,7 +416,7 @@ export default function ExplorePage() {
                   return (
                     <Link
                       key={item.id}
-                      href={`/product/${item.id}`}
+                      href={productHref(item.id)}
                       className="group flex flex-col text-left cursor-pointer border border-line bg-paper hover:border-ink transition-colors p-2"
                     >
                       <div className="relative aspect-[9/16] w-full bg-phBg overflow-hidden border border-line">

@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { collectionHref } from "../lib/api";
 
 export default function Footer() {
   const quickLinks = [
-    { label: "Shop", href: "/collections/all" },
+    { label: "Shop", href: collectionHref("all") },
     { label: "Appointments", href: "#bespoke" },
     { label: "Stores", href: "/contact" },
     { label: "About", href: "/about" },

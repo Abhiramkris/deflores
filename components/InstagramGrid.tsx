@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import { apiUrl } from "../lib/api";
 
 interface InstagramPost {
   id: number;
@@ -53,7 +54,7 @@ export default function InstagramGrid({
   useEffect(() => {
     const fetchInstagram = async () => {
       try {
-        const res = await fetch("/api/instagram/sync");
+        const res = await fetch(apiUrl("/api/instagram/sync"));
         const data = await res.json();
         if (data.success && Array.isArray(data.posts) && data.posts.length > 0) {
           const mapped = data.posts.slice(0, 6).map((p: any, idx: number) => {

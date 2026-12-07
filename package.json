@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:static": "NEXT_OUTPUT_MODE=export next build --webpack",
     "build:standalone": "next build && cp -r .next/static .next/standalone/.next/",
     "export:ftp": "node scripts/build-export.js",
     "package:deploy": "next build && cp -r .next/static .next/standalone/.next/ && (cd .next/standalone && zip -r -q ../../deploy.zip .)",
@@ -31,6 +32,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.3.1",
+    "ignore-loader": "^0.1.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

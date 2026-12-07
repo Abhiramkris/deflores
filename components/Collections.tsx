@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Placeholder from "./Placeholder";
 import type { Category } from "../lib/categories";
+import { apiUrl, collectionHref, productMatchesCategory } from "../lib/api";
 
 function subscribeReducedMotion(callback: () => void) {
   const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,13 +25,15 @@ interface CollectionsProps {
   categories?: Category[];
 }
 
+interface ApiCollectionProduct {
+  id: string | number;
+  category?: string;
+  subcategory?: string;
+}
+
 export default function Collections({ categories: initialCategories }: CollectionsProps) {
-  const [clientItems, setClientItems] = useState<Category[]>([]);
-  const items = initialCategories && initialCategories.length > 0
-    ? initialCategories
-    : clientItems.length > 0
-    ? clientItems
-    : [];
+  const [items, setItems] = useState<Category[]>(initialCategories || []);
+  const [productList, setProductList] = useState<ApiCollectionProduct[] | null>(null);
 
   const sectionRef = useRef<HTMLElement>(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -42,22 +45,28 @@ export default function Collections({ categories: initialCategories }: Collectio
   );
 
   useEffect(() => {
-    if (initialCategories && initialCategories.length > 0) return;
-
-    const fetchCategories = async () => {
+    const fetchFreshData = async () => {
       try {
-        const res = await fetch("/api/categories");
-        const data = await res.json();
-        if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
-          setClientItems(data.categories);
+        const [catRes, prodRes] = await Promise.all([
+          fetch(apiUrl("/api/categories")),
+          fetch(apiUrl("/api/products")),
+        ]);
+        const catData = await catRes.json();
+        if (catData.success && Array.isArray(catData.categories)) {
+          setItems(catData.categories);
         }
+        const prodData = await prodRes.json();
+        const prods: ApiCollectionProduct[] = Array.isArray(prodData)
+          ? prodData
+          : prodData.products || [];
+        setProductList(prods);
       } catch (err) {
         console.warn("Failed fetching categories client-side:", err);
       }
     };
 
-    fetchCategories();
-  }, [initialCategories]);
+    fetchFreshData();
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -120,8 +129,13 @@ export default function Collections({ categories: initialCategories }: Collectio
               ? `opacity 600ms ease-out ${delay}`
               : `transform 600ms ease-out ${delay}, opacity 600ms ease-out ${delay}`;
 
-            const href = `/collections/${cat.key}`;
+            const href = collectionHref(cat.key);
             const subCount = Array.isArray(cat.subcategories) ? cat.subcategories.length : 0;
+            const assignedCount = productList
+              ? productList.filter((p) =>
+                  productMatchesCategory(p.category, p.subcategory, cat.key, cat.title)
+                ).length
+              : null;
 
             return (
               <div
@@ -171,7 +185,11 @@ export default function Collections({ categories: initialCategories }: Collectio
                           </h3>
                           <div className="flex items-center justify-between pt-1.5 sm:pt-2 mt-1 border-t border-white/20">
                             <span className="text-[9px] sm:text-[10px] uppercase tracking-wider text-white/80 font-light">
-                              {subCount > 0 ? `${subCount} ${subCount === 1 ? "Style" : "Styles"}` : "Couture Pieces"}
+                              {assignedCount !== null
+                                ? `${assignedCount} ${assignedCount === 1 ? "Dress" : "Dresses"}`
+                                : subCount > 0
+                                ? `${subCount} ${subCount === 1 ? "Style" : "Styles"}`
+                                : "Couture Pieces"}
                             </span>
                             <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.15em] font-medium text-coral group-hover:translate-x-1 transition-transform inline-flex items-center gap-1">
                               Explore →

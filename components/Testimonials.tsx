@@ -1,5 +1,9 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { apiUrl, productHref } from "../lib/api";
 
 export interface PatronItem {
   id?: string;
@@ -16,12 +20,52 @@ interface TestimonialsProps {
   items?: PatronItem[];
 }
 
+interface ApiPatronProduct {
+  id: string | number;
+  title?: string;
+  isPatron?: boolean;
+  patronQuote?: string;
+  patronAuthor?: string;
+  thumbnail?: string;
+  images?: string[];
+  imageUrl?: string;
+}
+
 export default function Testimonials({
   eyebrow = "IN THEIR WORDS",
   title = "What our patrons say.",
   items,
 }: TestimonialsProps) {
-  const displayItems = items || [];
+  const [displayItems, setDisplayItems] = useState<PatronItem[]>(items || []);
+
+  useEffect(() => {
+    const fetchPatronReviews = async () => {
+      try {
+        const res = await fetch(apiUrl("/api/products?patron=true"));
+        const data = await res.json();
+        const list: ApiPatronProduct[] = Array.isArray(data) ? data : data.products || [];
+        if (list.length > 0) {
+          const mapped: PatronItem[] = list
+            .filter((p) => Boolean(p.isPatron))
+            .map((p) => ({
+              id: String(p.id),
+              productId: String(p.id),
+              title: p.title,
+              quote: p.patronQuote || "“The silhouette and craftsmanship fit like a second skin.”",
+              author: p.patronAuthor || "Patron of De Flores",
+              image: p.thumbnail || p.images?.[0] || p.imageUrl,
+            }));
+          if (mapped.length > 0) {
+            setDisplayItems(mapped);
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to fetch patron testimonials:", err);
+      }
+    };
+
+    fetchPatronReviews();
+  }, []);
 
   if (displayItems.length === 0) return null;
 
@@ -68,7 +112,7 @@ export default function Testimonials({
                   />
                   {item.productId && (
                     <Link
-                      href={`/product/${item.productId}`}
+                      href={productHref(item.productId)}
                       className="absolute bottom-3 left-3 bg-paper/95 text-ink text-[9px] uppercase tracking-widest px-2.5 py-1 border border-line hover:bg-coral hover:text-white transition-colors"
                     >
                       View Dress →

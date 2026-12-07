@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { apiUrl, collectionHref } from "../lib/api";
 
 export default function BackgroundPrefetch() {
   const router = useRouter();
@@ -10,11 +11,11 @@ export default function BackgroundPrefetch() {
     const prefetchAssets = () => {
       const routes = [
         "/explore",
-        "/collections/lehenga",
-        "/collections/gown",
-        "/collections/saree",
-        "/collections/mens-wear",
-        "/collections/party-wear",
+        "/product/",
+        collectionHref("all"),
+        collectionHref("lehenga"),
+        collectionHref("gown"),
+        collectionHref("saree"),
       ];
 
       for (const route of routes) {
@@ -23,7 +24,7 @@ export default function BackgroundPrefetch() {
         } catch {}
       }
 
-      const endpoints = ["/api/products", "/api/categories"];
+      const endpoints = [apiUrl("/api/products"), apiUrl("/api/categories")];
 
       for (const url of endpoints) {
         try {

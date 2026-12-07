@@ -17,6 +17,7 @@ import Footer from "../components/Footer";
 import BackgroundPrefetch from "../components/BackgroundPrefetch";
 import { getHomepageData } from "../lib/cms";
 import { getCategories } from "../lib/categories";
+import { productHref } from "../lib/api";
 import { sql } from "./lib/db";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -62,10 +63,6 @@ export default async function HomePage() {
   const video1 = (rampVideos.video_1 as Record<string, any>) || {};
   const video2 = (rampVideos.video_2 as Record<string, any>) || {};
 
-  const gownCategories = categories.filter(
-    (c) => c.key === "gown" || c.title?.toLowerCase() === "gown"
-  );
-
   let featuredProducts: Array<{ id: string; name: string; price: string; image?: string; href: string }> = [];
   let patronItems = undefined;
 
@@ -85,23 +82,17 @@ export default async function HomePage() {
       ORDER BY p.created_at DESC
     `;
 
-    const gownProducts = rawProducts.filter(
-      (p) =>
-        (p.category && String(p.category).toLowerCase() === "gown") ||
-        (p.title && String(p.title).toLowerCase().includes("gown"))
-    );
-
-    if (gownProducts && gownProducts.length > 0) {
-      featuredProducts = gownProducts.map((p) => ({
+    if (rawProducts && rawProducts.length > 0) {
+      featuredProducts = rawProducts.map((p) => ({
         id: String(p.id),
         name: p.title,
         price: p.price || "Haute Couture",
         image: p.imageUrl || undefined,
-        href: `/product/${p.id}`,
+        href: productHref(p.id),
         isPatron: true,
       }));
 
-      patronItems = gownProducts.map((p) => ({
+      patronItems = rawProducts.map((p) => ({
         id: String(p.id),
         productId: String(p.id),
         title: p.title,
@@ -120,15 +111,15 @@ export default async function HomePage() {
       <main>
         {hero.is_visible !== false && <Hero {...hero} />}
         {story.is_visible !== false && <Story {...story} />}
-        {featured.is_visible !== false && featuredProducts.length > 0 && (
+        {featured.is_visible !== false && (
           <FeaturedRelease {...featured} items={featuredProducts} />
         )}
         <RampVideoOne {...video1} />
-        <Collections categories={gownCategories.length > 0 ? gownCategories : categories} />
+        <Collections categories={categories} />
         {founder.is_visible !== false && <Founder {...founder} />}
         {gallery.is_visible !== false && <FeaturedGallery {...gallery} />}
         <RampVideoTwo {...video2} />
-        {patrons.is_visible !== false && patronItems && patronItems.length > 0 && (
+        {patrons.is_visible !== false && (
           <Testimonials
             eyebrow={typeof patrons.eyebrow === "string" ? patrons.eyebrow : undefined}
             title={typeof patrons.title === "string" ? patrons.title : undefined}

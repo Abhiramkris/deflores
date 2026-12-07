@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Nav from "../../../components/Nav";
 import Footer from "../../../components/Footer";
+import { apiUrl, collectionHref, productHref } from "../../../lib/api";
 
 interface ColorSwatch {
   name: string;
@@ -159,16 +160,14 @@ export default function ProductClient({
   };
 
   useEffect(() => {
-    if (initialProduct) {
-      setProduct(initialProduct);
-      setLoading(false);
-      return;
-    }
+    if (!id) return;
 
     const fetchDetails = async () => {
       try {
-        setLoading(true);
-        const res = await fetch(`/api/products?id=${id}`);
+        if (!initialProduct || initialProduct.id !== id) {
+          setLoading(true);
+        }
+        const res = await fetch(apiUrl(`/api/products?id=${encodeURIComponent(id)}`));
         const data = await res.json();
         if (data.success && data.product) {
           const p = data.product;
@@ -213,7 +212,7 @@ export default function ProductClient({
           }
         }
 
-        const recRes = await fetch("/api/products");
+        const recRes = await fetch(apiUrl("/api/products"));
         const recData = await recRes.json();
         if (recData.success && Array.isArray(recData.products)) {
           const others = recData.products.filter((p: any) => p.id !== id).slice(0, 3);
@@ -320,7 +319,7 @@ export default function ProductClient({
               Home
             </Link>
             <span>/</span>
-            <Link href="/collections/all" className="hover:text-ink transition-colors">
+            <Link href={collectionHref("all")} className="hover:text-ink transition-colors">
               Collections
             </Link>
             <span>/</span>
@@ -787,7 +786,7 @@ export default function ProductClient({
                   return (
                     <Link
                       key={rec.id}
-                      href={`/product/${rec.id}`}
+                      href={productHref(rec.id)}
                       className="group flex flex-col text-left cursor-pointer"
                     >
                       <div className="aspect-[9/16] w-full mb-4 bg-phBg relative overflow-hidden border border-line">

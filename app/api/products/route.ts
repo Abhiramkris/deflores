@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../lib/db";
 import defaultProducts from "../../data/products.json";
+import { productMatchesCategory } from "../../../lib/api";
 
 export async function GET(request: Request) {
   try {
@@ -188,7 +189,7 @@ export async function GET(request: Request) {
           ORDER BY created_at DESC
         `;
 
-    const activeList: any[] = patronOnly ? list : (list.length > 0 ? list : (defaultProducts as any[]));
+    const activeList: any[] = list;
 
     const listWithImages = [];
     for (const item of activeList) {
@@ -273,12 +274,9 @@ export async function GET(request: Request) {
     }
 
     if (categoryParam && categoryParam.toLowerCase() !== "all") {
-      const target = categoryParam.toLowerCase();
-      filtered = filtered.filter((p) => {
-        const c = (p.category || "").toLowerCase();
-        const s = (p.subcategory || "").toLowerCase();
-        return c === target || c.includes(target) || s.includes(target);
-      });
+      filtered = filtered.filter((p) =>
+        productMatchesCategory(p.category, p.subcategory, categoryParam, categoryParam)
+      );
     }
 
     if (occasionParam && occasionParam.toLowerCase() !== "all") {

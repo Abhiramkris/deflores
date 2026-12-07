@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { collectionHref } from "../lib/api";
 
 interface SplitWordProps {
   word: string;
@@ -153,21 +154,21 @@ export default function Hero({
             } ${isIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
           >
             <Link
-              href="/collections/lehenga"
+              href={collectionHref("lehenga")}
               className={`transition-colors ${hasImages ? "hover:text-white" : "hover:text-ink"}`}
             >
               NEW ARRIVALS
             </Link>
             <span>·</span>
             <Link
-              href="/collections/mens-wear"
+              href={collectionHref("mens-wear")}
               className={`transition-colors ${hasImages ? "hover:text-white" : "hover:text-ink"}`}
             >
               MEN
             </Link>
             <span>·</span>
             <Link
-              href="/collections/gown"
+              href={collectionHref("gown")}
               className={`transition-colors ${hasImages ? "hover:text-white" : "hover:text-ink"}`}
             >
               WOMEN
@@ -201,7 +202,7 @@ export default function Hero({
           </p>
 
           <Link
-            href={cta_link}
+            href={cta_link.startsWith("/collections/") ? collectionHref(cta_link) : cta_link}
             className="bg-ink text-white hover:bg-coral text-[12px] uppercase tracking-[0.18em] font-medium px-8 py-3.5 transition-colors duration-200 inline-flex items-center gap-2 whitespace-nowrap select-none"
           >
             {cta_text}

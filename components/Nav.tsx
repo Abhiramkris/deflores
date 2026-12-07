@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import type { Category } from "../lib/categories";
+import { apiUrl, collectionHref } from "../lib/api";
 
 function BookIcon() {
   return (
@@ -56,18 +57,16 @@ export default function Nav({ categories: propCategories }: NavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [clientCategories, setClientCategories] = useState<Category[]>([]);
-  const categoriesList = propCategories && propCategories.length > 0
-    ? propCategories
-    : clientCategories.length > 0
+  const categoriesList = clientCategories.length > 0
     ? clientCategories
+    : propCategories && propCategories.length > 0
+    ? propCategories
     : defaultLinks;
 
   useEffect(() => {
-    if (propCategories && propCategories.length > 0) return;
-
     const fetchCategories = async () => {
       try {
-        const res = await fetch("/api/categories");
+        const res = await fetch(apiUrl("/api/categories"));
         const data = await res.json();
         if (data.success && Array.isArray(data.categories) && data.categories.length > 0) {
           setClientCategories(data.categories);
@@ -78,7 +77,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
     };
 
     fetchCategories();
-  }, [propCategories]);
+  }, []);
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-paper border-b border-line">
@@ -114,7 +113,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
 
           <div className="hidden min-[900px]:flex items-center gap-6">
             {categoriesList.map((cat) => {
-              const href = `/collections/${cat.key}`;
+              const href = collectionHref(cat.key);
               const hasSubs = Array.isArray(cat.subcategories) && cat.subcategories.length > 0;
 
               return (
@@ -149,7 +148,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
                         {cat.subcategories.map((sub, sIdx) => (
                           <Link
                             key={sIdx}
-                            href={`/collections/${cat.key}?sub=${encodeURIComponent(sub.title)}`}
+                            href={collectionHref(cat.key, sub.title)}
                             className="text-[10px] uppercase tracking-wider text-ink hover:text-coral hover:bg-zinc-100/60 px-2 py-1.5 transition-colors block text-left"
                           >
                             {sub.title}
@@ -242,7 +241,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
         >
           <div className="flex flex-col gap-3">
             {categoriesList.map((cat) => {
-              const href = `/collections/${cat.key}`;
+              const href = collectionHref(cat.key);
               const hasSubs = Array.isArray(cat.subcategories) && cat.subcategories.length > 0;
 
               return (

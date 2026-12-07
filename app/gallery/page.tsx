@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { apiUrl } from "../../lib/api";
 
 interface GalleryImage {
   id: number;
@@ -18,7 +19,7 @@ export default function GalleryPage() {
   useEffect(() => {
     const fetchGallery = async () => {
       try {
-        const res = await fetch("/api/gallery");
+        const res = await fetch(apiUrl("/api/gallery"));
         const data = await res.json();
         if (data.success) {
           setImages(data.images);

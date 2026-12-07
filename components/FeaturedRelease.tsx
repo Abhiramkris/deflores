@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import Placeholder from "./Placeholder";
+import { apiUrl, collectionHref, productHref } from "../lib/api";
 
 export interface FeaturedReleaseProduct {
   id?: string;
@@ -22,6 +23,18 @@ interface FeaturedReleaseProps {
   items?: FeaturedReleaseProduct[];
 }
 
+interface ApiFeaturedProduct {
+  id: string | number;
+  title?: string;
+  name?: string;
+  price?: string;
+  isPatron?: boolean;
+  thumbnail?: string;
+  images?: string[];
+  imageUrl?: string;
+  image?: string;
+}
+
 export default function FeaturedRelease({
   eyebrow = "FEATURED RELEASE",
   headline = "OUR PATRONS",
@@ -37,37 +50,30 @@ export default function FeaturedRelease({
   const [products, setProducts] = useState<FeaturedReleaseProduct[]>(items || []);
 
   useEffect(() => {
-    if (items && items.length > 0) {
-      setProducts(items);
-      return;
-    }
-
     const fetchPatrons = async () => {
       try {
-        const res = await fetch("/api/products?patron=true");
+        const res = await fetch(apiUrl("/api/products?patron=true"));
         const data = await res.json();
-        const list = Array.isArray(data) ? data : data.products || [];
+        const list: ApiFeaturedProduct[] = Array.isArray(data) ? data : data.products || [];
         if (list.length > 0) {
           const mapped: FeaturedReleaseProduct[] = list
-            .filter((p: any) => Boolean(p.isPatron))
-            .map((p: any) => ({
+            .filter((p) => Boolean(p.isPatron))
+            .map((p) => ({
               id: String(p.id),
-              name: p.title || p.name,
+              name: p.title || p.name || "",
               price: p.price || "Haute Couture",
               image: p.thumbnail || p.images?.[0] || p.imageUrl || p.image,
-              href: `/product/${p.id}`,
+              href: productHref(p.id),
               isPatron: true,
             }));
           setProducts(mapped);
-        } else {
-          setProducts([]);
         }
       } catch (err) {
         console.warn("Failed to fetch patron products on client:", err);
       }
     };
     fetchPatrons();
-  }, [items]);
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -116,6 +122,10 @@ export default function FeaturedRelease({
 
   if (displayProducts.length === 0) return null;
 
+  const viewAllHref = subhead_link_href.startsWith("/collections/")
+    ? collectionHref(subhead_link_href)
+    : subhead_link_href;
+
   return (
     <section
       ref={sectionRef}
@@ -137,7 +147,7 @@ export default function FeaturedRelease({
 
         <div className="flex items-center justify-between w-full pt-1">
           <Link
-            href={subhead_link_href}
+            href={viewAllHref}
             className="font-serif italic text-[14px] text-grey hover:text-coral transition-colors duration-200"
           >
             {subhead_link_text}
@@ -172,7 +182,11 @@ export default function FeaturedRelease({
           }`}
         >
           {displayProducts.map((item, idx) => {
-            const productHref = item.href || (item.id ? `/product/${item.id}` : subhead_link_href);
+            const rawHref = item.href || (item.id ? productHref(item.id) : viewAllHref);
+            const productHrefValue =
+              item.id && rawHref.startsWith("/product/") && !rawHref.includes("?id=")
+                ? productHref(item.id)
+                : rawHref;
             return (
               <div
                 key={item.id || item.name || idx}
@@ -180,7 +194,7 @@ export default function FeaturedRelease({
                   shouldAnimate ? "animate-peek" : ""
                 }`}
               >
-                <Link href={productHref} className="relative w-full block">
+                <Link href={productHrefValue} className="relative w-full block">
                   <div className="relative w-full aspect-[2/3] overflow-hidden bg-phBg">
                     {item.image ? (
                       <Image
@@ -207,7 +221,7 @@ export default function FeaturedRelease({
                 </Link>
 
                 <Link
-                  href={productHref}
+                  href={productHrefValue}
                   className="font-serif text-[16px] text-ink pt-3 hover:text-coral transition-colors"
                 >
                   {item.name}
