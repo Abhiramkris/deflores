@@ -9,6 +9,7 @@ export const sql =
   globalForDb.conn ??
   postgres(process.env.DATABASE_URL || "", {
     ssl: { rejectUnauthorized: false },
+    prepare: false,
     transform: postgres.camel, // Automatically maps snake_case DB columns to camelCase JS properties
   });
 

@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import Nav from "../../components/Nav";
+import Footer from "../../components/Footer";
 import { apiUrl } from "../../lib/api";
 
 interface GalleryImage {
@@ -34,63 +36,66 @@ export default function GalleryPage() {
   }, []);
 
   return (
-    <div className="w-full min-h-screen bg-white/70 backdrop-blur-xs text-zinc-900 font-sans py-24 md:py-32">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        
-        {/* Breadcrumb */}
-        <div className="mb-12 flex items-center gap-2 text-[10px] md:text-xs font-semibold tracking-widest uppercase text-zinc-400">
-          <Link href="/" className="hover:text-zinc-950 transition-colors">Home</Link>
-          <span>•</span>
-          <span className="text-zinc-900">Gallery</span>
-        </div>
+    <div className="min-h-screen bg-paper text-ink flex flex-col justify-between">
+      <Nav />
+      <main className="w-full py-12 sm:py-16 md:py-24">
+        <div className="max-w-[1280px] mx-auto px-6 md:px-12 space-y-12">
+          <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-grey">
+            <Link href="/" className="hover:text-ink transition-colors">
+              Home
+            </Link>
+            <span>/</span>
+            <span className="text-ink font-semibold">Atelier Gallery</span>
+          </div>
 
-        {/* Heading */}
-        <div className="text-left space-y-4 mb-16">
-          <span className="font-sans text-[10px] font-bold tracking-[0.2em] uppercase text-zinc-500 block">
-            04 / Editorial
-          </span>
-          <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-light tracking-wide text-zinc-950">
-            Atelier Gallery
-          </h1>
-          <p className="text-zinc-500 text-xs md:text-sm font-light max-w-lg leading-relaxed tracking-wide mt-2">
-            A fluid, dynamic lookbook of bespoke gown fittings, textile drapes, and backstage editorial captures. Sorted by uploaded date.
-          </p>
-          <div className="w-16 h-[1px] bg-zinc-300" />
-        </div>
+          <div className="text-left space-y-4 border-b border-line pb-8">
+            <span className="text-[10px] font-semibold tracking-[0.22em] uppercase text-coral block">
+              EDITORIAL ARCHIVE
+            </span>
+            <h1 className="font-serif text-[clamp(32px,4.5vw,52px)] font-normal tracking-tight text-ink">
+              Atelier Gallery
+            </h1>
+            <p className="text-grey text-xs sm:text-sm font-light max-w-xl leading-relaxed tracking-wide">
+              Bespoke gown fittings, textile drapes, and backstage editorial captures from our Cochin studio.
+            </p>
+          </div>
 
-        {loading ? (
-          <div className="text-center font-serif text-lg py-24">Syncing gallery lookbook...</div>
-        ) : (
-          /* Pinterest-style Masonry Column Layout */
-          <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
-            {images.map((item) => (
-              <div 
-                key={item.id} 
-                className="break-inside-avoid relative w-full overflow-hidden rounded-xl border border-zinc-200/40 bg-zinc-100 group shadow-xs hover:shadow-md transition-all p-1"
-              >
-                <div 
-                  className="relative w-full overflow-hidden rounded-lg"
-                  style={{ aspectRatio: item.aspectRatio || 0.667 }}
+          {loading ? (
+            <div className="text-center font-serif text-lg py-24 animate-pulse">
+              Syncing gallery archive...
+            </div>
+          ) : (
+            <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-5 space-y-5">
+              {images.map((item) => (
+                <div
+                  key={item.id}
+                  className="break-inside-avoid relative w-full overflow-hidden border border-line bg-phBg group"
                 >
-                  <Image
-                    src={item.imageUrl}
-                    alt={item.description || "Gallery Photo"}
-                    fill
-                    className="object-cover transition-transform duration-700 group-hover:scale-105 brightness-95"
-                    sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
-                    <span className="text-[10px] tracking-widest uppercase text-white font-bold">
-                      {item.description || "HAUTE COUTURE"}
-                    </span>
+                  <div
+                    className="relative w-full overflow-hidden"
+                    style={{ aspectRatio: item.aspectRatio || 0.667 }}
+                  >
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.description || "Gallery Photo"}
+                      fill
+                      unoptimized
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    />
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-5">
+                      <span className="text-[10px] tracking-widest uppercase text-white font-semibold">
+                        {item.description || "HAUTE COUTURE"}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-      </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

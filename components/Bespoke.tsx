@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 interface BespokeProps {
   eyebrow?: string;
   headline?: string;
@@ -37,12 +39,12 @@ export default function Bespoke({
           </p>
 
           <div className="pt-2">
-            <button
-              type="button"
-              className="bg-ink text-white hover:bg-coral text-[14px] uppercase tracking-[0.18em] font-medium px-8 py-4 transition-colors duration-200"
+            <Link
+              href="/contact/"
+              className="inline-block bg-ink text-white hover:bg-coral text-[14px] uppercase tracking-[0.18em] font-medium px-8 py-4 transition-colors duration-200"
             >
               {cta_text}
-            </button>
+            </Link>
           </div>
 
           <div className="w-full border-t border-line mt-4 pt-6">

@@ -192,12 +192,22 @@ export default function Nav({ categories: propCategories }: NavProps) {
             <SearchIcon />
           </button>
 
-          <span className="hidden min-[900px]:inline-block text-[11px] uppercase tracking-[0.18em] font-medium text-ink cursor-pointer hover:text-coral transition-colors duration-200">
-            Cart (0)
-          </span>
+          <Link
+            href="/blog/"
+            className="hidden min-[900px]:inline-block text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:text-coral transition-colors duration-200"
+          >
+            Journal
+          </Link>
 
           <Link
-            href="/#bespoke"
+            href="/about/"
+            className="hidden min-[900px]:inline-block text-[11px] uppercase tracking-[0.18em] font-medium text-ink hover:text-coral transition-colors duration-200"
+          >
+            About
+          </Link>
+
+          <Link
+            href="/contact/"
             aria-label="Book a consultation"
             className="bg-coral text-white hover:bg-ink transition-colors duration-200 p-2.5 flex items-center justify-center select-none"
           >
@@ -210,7 +220,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
         <div className="border-t border-line bg-paper px-4 sm:px-6 min-[900px]:px-12 py-3 flex items-center gap-3">
           <SearchIcon />
           <form
-            action="/explore"
+            action="/explore/"
             method="GET"
             className="flex-1 flex items-center"
             onSubmit={() => setIsSearchOpen(false)}
@@ -259,7 +269,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
                       {cat.subcategories.map((sub, sIdx) => (
                         <Link
                           key={sIdx}
-                          href={`/collections/${cat.key}?sub=${encodeURIComponent(sub.title)}`}
+                          href={collectionHref(cat.key, sub.title)}
                           onClick={() => setIsOpen(false)}
                           className="text-[10px] uppercase tracking-widest text-grey hover:text-coral transition-colors py-0.5 text-left"
                         >
@@ -273,15 +283,54 @@ export default function Nav({ categories: propCategories }: NavProps) {
             })}
           </div>
 
-          <div className="pt-3 border-t border-line flex items-center justify-between">
-            <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-ink cursor-pointer hover:text-coral transition-colors duration-200">
-              Cart (0)
-            </span>
+          <div className="pt-4 border-t border-line grid grid-cols-2 gap-3 text-[11px] uppercase tracking-[0.18em] font-medium">
+            <Link
+              href="/blog/"
+              onClick={() => setIsOpen(false)}
+              className="text-ink hover:text-coral transition-colors py-1"
+            >
+              Journal & Runway
+            </Link>
+            <Link
+              href="/about/"
+              onClick={() => setIsOpen(false)}
+              className="text-ink hover:text-coral transition-colors py-1"
+            >
+              About Us
+            </Link>
+            <Link
+              href="/explore/"
+              onClick={() => setIsOpen(false)}
+              className="text-ink hover:text-coral transition-colors py-1"
+            >
+              Explore All
+            </Link>
+            <Link
+              href="/founder/"
+              onClick={() => setIsOpen(false)}
+              className="text-ink hover:text-coral transition-colors py-1"
+            >
+              The Founder
+            </Link>
+            <Link
+              href="/gallery/"
+              onClick={() => setIsOpen(false)}
+              className="text-ink hover:text-coral transition-colors py-1"
+            >
+              Atelier Gallery
+            </Link>
+            <Link
+              href="/contact/"
+              onClick={() => setIsOpen(false)}
+              className="text-ink hover:text-coral transition-colors py-1"
+            >
+              Contact Studio
+            </Link>
           </div>
 
           <div className="pt-2">
             <Link
-              href="/#bespoke"
+              href="/contact/"
               onClick={() => setIsOpen(false)}
               className="w-full bg-coral text-white hover:bg-ink transition-colors duration-200 py-3.5 px-4 flex items-center justify-center gap-2.5 text-[12px] uppercase tracking-[0.2em] font-medium select-none"
             >

@@ -4,16 +4,17 @@ import { collectionHref } from "../lib/api";
 export default function Footer() {
   const quickLinks = [
     { label: "Shop", href: collectionHref("all") },
-    { label: "Appointments", href: "#bespoke" },
-    { label: "Stores", href: "/contact" },
-    { label: "About", href: "/about" },
+    { label: "Journal & News", href: "/blog/" },
+    { label: "About Us", href: "/about/" },
+    { label: "The Founder", href: "/founder/" },
+    { label: "Appointments", href: "/contact/" },
   ];
 
   const legalLinks = [
-    { label: "Privacy", href: "/privacy" },
-    { label: "Terms", href: "/terms" },
-    { label: "Shipping", href: "/shipping" },
-    { label: "Returns", href: "/returns" },
+    { label: "Privacy", href: "/privacy/" },
+    { label: "Terms", href: "/terms/" },
+    { label: "Shipping", href: "/shipping/" },
+    { label: "Returns", href: "/returns/" },
   ];
 
   const socialLinks = [

@@ -1,33 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
-import Placeholder from "./Placeholder";
+import blogsData from "../app/data/blogs.json";
 
-interface Article {
+interface JournalArticle {
+  slug: string;
   eyebrow: string;
   title: string;
   excerpt: string;
-  slug: string;
+  image: string;
+  date: string;
+  readTime: string;
 }
-
-const defaultArticles: Article[] = [
-  {
-    eyebrow: "CRAFT",
-    title: "The Art of Hand Zardozi",
-    excerpt: "Why machine embroidery can never replicate the human hand.",
-    slug: "the-art-of-hand-zardozi",
-  },
-  {
-    eyebrow: "STYLING",
-    title: "Choosing Your Bridal Palette",
-    excerpt: "How to select colors that photograph beautifully under Indian wedding lighting.",
-    slug: "choosing-your-bridal-palette",
-  },
-  {
-    eyebrow: "HERITAGE",
-    title: "The Revival of Kanchipuram",
-    excerpt: "Sourcing authentic pure-zari silks directly from weaver cooperatives.",
-    slug: "the-revival-of-kanchipuram",
-  },
-];
 
 interface JournalProps {
   eyebrow?: string;
@@ -40,8 +23,14 @@ export default function Journal({
   eyebrow = "THE JOURNAL",
   headline = "Notes from the Atelier.",
   link_text = "Read All Stories →",
-  link_href = "/explore",
+  link_href = "/blog/",
 }: JournalProps) {
+  const articles = (blogsData as JournalArticle[]).slice(0, 3);
+  const resolvedViewAll =
+    !link_href || link_href === "/explore" || link_href === "/explore/"
+      ? "/blog/"
+      : link_href;
+
   return (
     <section
       aria-labelledby="journal-heading"
@@ -61,7 +50,7 @@ export default function Journal({
             </h2>
           </div>
           <Link
-            href={link_href}
+            href={resolvedViewAll}
             className="text-[12px] uppercase tracking-[0.18em] font-medium text-ink hover:text-coral transition-colors duration-200 inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto"
           >
             {link_text}
@@ -69,17 +58,19 @@ export default function Journal({
         </div>
 
         <div className="grid grid-cols-1 min-[900px]:grid-cols-3 gap-8 sm:gap-10">
-          {defaultArticles.map((article) => (
+          {articles.map((article) => (
             <Link
               key={article.slug}
-              href={link_href}
+              href={`/blog/${article.slug}/`}
               className="flex flex-col gap-4 group cursor-pointer"
             >
-              <div className="overflow-hidden bg-phBg border border-line">
-                <Placeholder
-                  ratio="16/9"
-                  label="ARTICLE"
-                  className="transition-transform duration-500 group-hover:scale-105"
+              <div className="relative aspect-[16/10] overflow-hidden bg-phBg border border-line">
+                <Image
+                  src={article.image}
+                  alt={article.title}
+                  fill
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  sizes="(max-width: 900px) 100vw, 33vw"
                 />
               </div>
               <div className="flex flex-col gap-2">
