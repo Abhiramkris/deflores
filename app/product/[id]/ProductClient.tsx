@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Nav from "../../../components/Nav";
 import Footer from "../../../components/Footer";
+import InquiryModal from "../../../components/InquiryModal";
 import { apiUrl, collectionHref, productHref } from "../../../lib/api";
 
 interface ColorSwatch {
@@ -74,6 +75,11 @@ export default function ProductClient({
   const [incomingMobileImageIdx, setIncomingMobileImageIdx] = useState<number | null>(null);
   const [isWiping, setIsWiping] = useState(false);
   const [isSlideshowPaused, setIsSlideshowPaused] = useState(false);
+  const [inquiryModalState, setInquiryModalState] = useState<{
+    open: boolean;
+    subject: string;
+    message: string;
+  }>({ open: false, subject: "", message: "" });
 
   const wipeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const touchStartXRef = useRef<number | null>(null);
@@ -540,7 +546,13 @@ export default function ProductClient({
                     </span>
                     <button
                       type="button"
-                      onClick={() => window.open(`https://wa.me/918848200541?text=${encodeURIComponent(`Hi DeFlores, I need size consultation for "${product.title}".`)}`)}
+                      onClick={() =>
+                        setInquiryModalState({
+                          open: true,
+                          subject: `Measurement & Size Consultation: ${product.title}`,
+                          message: `Hi De Flores, I need sizing & measurement consultation for "${product.title}".`,
+                        })
+                      }
                       className="text-[10px] uppercase tracking-[0.18em] text-coral font-medium hover:underline cursor-pointer"
                     >
                       Bespoke Measurement Guide
@@ -639,15 +651,15 @@ export default function ProductClient({
                   <button
                     type="button"
                     onClick={() =>
-                      window.open(
-                        `https://wa.me/918848200541?text=${encodeURIComponent(
-                          `Hi DeFlores, I'd like to inquire about the "${product.title}" (${selectedColor || "Standard"}, Size: ${selectedSize || "Custom"}).`
-                        )}`
-                      )
+                      setInquiryModalState({
+                        open: true,
+                        subject: `Product Inquiry: ${product.title}`,
+                        message: `Hi De Flores, I'd like to inquire about "${product.title}" (${selectedColor || "Standard"}, Size: ${selectedSize || "Custom"}).`,
+                      })
                     }
                     className="w-full bg-ink text-white hover:bg-coral text-[13px] sm:text-[14px] uppercase tracking-[0.18em] font-medium px-8 py-4 transition-colors duration-200 flex items-center justify-center gap-3 cursor-pointer"
                   >
-                    <span>Inquire via WhatsApp</span>
+                    <span>Inquire & Book Fitting</span>
                     <span>→</span>
                   </button>
 
@@ -824,6 +836,15 @@ export default function ProductClient({
       </main>
 
       <Footer />
+
+      {inquiryModalState.open && (
+        <InquiryModal
+          isOpen={inquiryModalState.open}
+          onClose={() => setInquiryModalState({ open: false, subject: "", message: "" })}
+          defaultSubject={inquiryModalState.subject}
+          defaultMessage={inquiryModalState.message}
+        />
+      )}
     </div>
   );
 }

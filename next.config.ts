@@ -27,6 +27,10 @@ const nextConfig: NextConfig = {
   },
   ...(isExport
     ? {
+        experimental: {
+          cpus: 2,
+          staticGenerationMaxConcurrency: 2,
+        },
         webpack: (config) => {
           config.module.rules.push({
             test: /[\\/]app[\\/]api[\\/]/,
@@ -37,6 +41,8 @@ const nextConfig: NextConfig = {
       }
     : {
         experimental: {
+          cpus: 2,
+          staticGenerationMaxConcurrency: 2,
           proxyClientMaxBodySize: "200mb",
         },
         async headers() {

@@ -22,6 +22,36 @@ export function collectionHref(slug: string, sub?: string): string {
   return `/collections/?${query.toString()}`;
 }
 
+export const CONTACT_API_URL =
+  "https://bloggfeature.certifyied.workers.dev/adminApiBlog/api/contact?projectId=ea7a0d01-5d1f-4559-bf15-5e87ac8d751a";
+
+export interface ContactPayload {
+  sender_name: string;
+  sender_email: string;
+  phone_number: string;
+  subject: string;
+  message: string;
+}
+
+export async function submitContactInquiry(
+  payload: ContactPayload
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const res = await fetch(CONTACT_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      return { ok: true };
+    }
+    return { ok: false, error: data.error || "Failed to submit form" };
+  } catch {
+    return { ok: false, error: "Network error occurred." };
+  }
+}
+
 export function normalizeCategoryKey(value?: string | null): string {
   if (!value) return "";
   return value

@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Nav from "../../../components/Nav";
 import Footer from "../../../components/Footer";
+import InquiryModal from "../../../components/InquiryModal";
 import type { Category } from "../../../lib/categories";
 import { apiUrl, collectionHref, normalizeCategoryKey, productHref, productMatchesCategory } from "../../../lib/api";
 
@@ -56,6 +57,11 @@ export default function CollectionClient({
   const [loadedSlug, setLoadedSlug] = useState<string | null>(
     initialProducts.length > 0 ? slug : null
   );
+  const [inquiryModalState, setInquiryModalState] = useState<{
+    open: boolean;
+    subject: string;
+    message: string;
+  }>({ open: false, subject: "", message: "" });
   const isLoading = loadedSlug !== slug && initialProducts.length === 0;
   const displayName = activeCat?.title || slug.replace(/-/g, " ");
   const subcategories = activeCat && Array.isArray(activeCat.subcategories) ? activeCat.subcategories : [];
@@ -313,12 +319,19 @@ export default function CollectionClient({
                     </div>
 
                     <div className="pt-3 border-t border-line/60 flex items-center justify-between">
-                      <Link
-                        href={`/#bespoke?category=${cat?.key || slug}&style=${encodeURIComponent(sub.title)}`}
-                        className="text-[10px] uppercase tracking-widest font-bold text-ink group-hover:text-coral transition-colors"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setInquiryModalState({
+                            open: true,
+                            subject: `Style Inquiry: ${sub.title} (${displayName})`,
+                            message: `Hello, I would like to inquire about the "${sub.title}" style under ${displayName}.`,
+                          })
+                        }
+                        className="text-[10px] uppercase tracking-widest font-bold text-ink group-hover:text-coral transition-colors cursor-pointer"
                       >
                         Inquire Style →
-                      </Link>
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -340,12 +353,19 @@ export default function CollectionClient({
             </div>
 
             <div className="flex items-center gap-4">
-              <Link
-                href="/#bespoke"
-                className="bg-ink hover:bg-coral text-white text-[11px] uppercase tracking-[0.18em] font-medium px-6 py-3.5 transition-colors duration-200 select-none whitespace-nowrap"
+              <button
+                type="button"
+                onClick={() =>
+                  setInquiryModalState({
+                    open: true,
+                    subject: `Bespoke ${displayName} Consultation`,
+                    message: `Hello, I would like to schedule a consultation for a bespoke ${displayName}.`,
+                  })
+                }
+                className="bg-ink hover:bg-coral text-white text-[11px] uppercase tracking-[0.18em] font-medium px-6 py-3.5 transition-colors duration-200 select-none whitespace-nowrap cursor-pointer"
               >
                 Book Consultation
-              </Link>
+              </button>
               <Link
                 href="/"
                 className="text-grey hover:text-ink text-[11px] uppercase tracking-[0.18em] font-medium transition-colors"
@@ -357,6 +377,14 @@ export default function CollectionClient({
         </div>
       </main>
       <Footer />
+      {inquiryModalState.open && (
+        <InquiryModal
+          isOpen={inquiryModalState.open}
+          onClose={() => setInquiryModalState({ open: false, subject: "", message: "" })}
+          defaultSubject={inquiryModalState.subject}
+          defaultMessage={inquiryModalState.message}
+        />
+      )}
     </>
   );
 }

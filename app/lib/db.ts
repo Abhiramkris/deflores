@@ -10,7 +10,10 @@ export const sql =
   postgres(process.env.DATABASE_URL || "", {
     ssl: { rejectUnauthorized: false },
     prepare: false,
+    max: 5,
+    idle_timeout: 5,
+    connect_timeout: 10,
     transform: postgres.camel, // Automatically maps snake_case DB columns to camelCase JS properties
   });
 
-if (process.env.NODE_ENV !== "production") globalForDb.conn = sql;
+globalForDb.conn = sql;

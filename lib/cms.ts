@@ -181,7 +181,6 @@ export async function getHomepageData(): Promise<CmsContentMap> {
   const fallback = getFallbackContent();
 
   try {
-    await ensureCmsTables();
     const rows = await sql<{ sectionKey: string; content: Record<string, unknown>; status: string; updatedAt: string }[]>`
       SELECT section_key as "sectionKey", content, status, updated_at as "updatedAt"
       FROM homepage_cms

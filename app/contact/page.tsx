@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Nav from "../../components/Nav";
 import Footer from "../../components/Footer";
+import { submitContactInquiry } from "../../lib/api";
 
 export default function ContactPage() {
   const mapAddressQuery =
@@ -14,23 +15,43 @@ export default function ContactPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [subject, setSubject] = useState("Studio Consultation Inquiry");
   const [message, setMessage] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (name && email && message) {
-      setSubmitted(true);
-      const whatsappText = encodeURIComponent(
-        `Hi De Flores Atelier, my name is ${name} (${email}). ${message}`
-      );
-      window.open(`https://wa.me/918848200541?text=${whatsappText}`, "_blank");
-      setTimeout(() => {
-        setName("");
-        setEmail("");
-        setMessage("");
-        setSubmitted(false);
-      }, 3000);
+    if (!name || !email || !phone || !message) return;
+
+    setSubmitting(true);
+    setStatus(null);
+
+    const result = await submitContactInquiry({
+      sender_name: name.trim(),
+      sender_email: email.trim(),
+      phone_number: phone.trim(),
+      subject: subject.trim() || "Studio Consultation Inquiry",
+      message: message.trim(),
+    });
+
+    setSubmitting(false);
+
+    if (result.ok) {
+      setStatus({
+        type: "success",
+        text: "Message sent successfully! Our Cochin studio will reach out to confirm your consultation.",
+      });
+      setName("");
+      setEmail("");
+      setPhone("");
+      setMessage("");
+    } else {
+      setStatus({
+        type: "error",
+        text: result.error || "Failed to submit form. Please try again.",
+      });
     }
   };
 
@@ -99,46 +120,69 @@ export default function ContactPage() {
                   Book a Studio or Virtual Consultation
                 </h2>
 
-                {submitted ? (
-                  <div className="p-4 bg-ink text-white text-xs font-semibold tracking-widest uppercase text-center">
-                    THANK YOU! REDIRECTING TO ATELIER WHATSAPP CONCIERGE.
+                {status && (
+                  <div
+                    className={`p-4 text-xs tracking-wider border ${
+                      status.type === "success"
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-900"
+                        : "bg-red-50 border-red-200 text-red-900"
+                    }`}
+                  >
+                    {status.text}
                   </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <input
-                        type="text"
-                        required
-                        placeholder="YOUR NAME"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white"
-                      />
-                      <input
-                        type="email"
-                        required
-                        placeholder="YOUR EMAIL"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white"
-                      />
-                    </div>
-                    <textarea
-                      required
-                      rows={4}
-                      placeholder="TELL US YOUR OCCASION, PREFERRED DATES & SILHOUETTE"
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      className="w-full border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white resize-none"
-                    />
-                    <button
-                      type="submit"
-                      className="w-full bg-ink text-white text-[11px] font-medium tracking-[0.2em] uppercase py-3.5 hover:bg-coral transition-colors cursor-pointer"
-                    >
-                      Request Consultation →
-                    </button>
-                  </form>
                 )}
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input
+                      type="text"
+                      required
+                      placeholder="YOUR NAME *"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white"
+                    />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="PHONE NUMBER *"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white"
+                    />
+                  </div>
+                  <input
+                    type="email"
+                    required
+                    placeholder="YOUR EMAIL *"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white"
+                  />
+                  <input
+                    type="text"
+                    required
+                    placeholder="SUBJECT *"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    className="w-full border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white"
+                  />
+                  <textarea
+                    required
+                    rows={4}
+                    placeholder="TELL US YOUR OCCASION, PREFERRED DATES & SILHOUETTE *"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="w-full border border-line text-xs px-4 py-3 tracking-wider text-ink placeholder:text-grey/60 focus:outline-none focus:border-ink bg-white resize-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full bg-ink text-white text-[11px] font-medium tracking-[0.2em] uppercase py-3.5 hover:bg-coral transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    {submitting ? "Sending Inquiry..." : "Request Consultation →"}
+                  </button>
+                </form>
               </div>
             </div>
 

@@ -90,8 +90,6 @@ export async function ensureCategoriesTable(): Promise<void> {
 
 export async function getCategories(): Promise<Category[]> {
   try {
-    await ensureCategoriesTable();
-
     const dbRows = await sql<{
       id: number;
       categoryKey?: string;

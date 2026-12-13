@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Nav from "../../components/Nav";
 import Footer from "../../components/Footer";
+import InquiryModal from "../../components/InquiryModal";
 import { apiUrl, productHref } from "../../lib/api";
 
 interface Product {
@@ -56,6 +57,7 @@ export default function ExplorePage() {
   const [selectedFabric, setSelectedFabric] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
+  const [isInquiryOpen, setIsInquiryOpen] = useState(false);
 
   useEffect(() => {
     const fetchCatalog = async () => {
@@ -402,7 +404,7 @@ export default function ExplorePage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => window.open("https://wa.me/918848200541?text=Hi%20DeFlores%20Atelier%2C%20I%20would%20like%20to%20commission%20a%20bespoke%20creation.")}
+                    onClick={() => setIsInquiryOpen(true)}
                     className="px-6 py-3 border border-ink text-ink text-[11px] uppercase tracking-[0.18em] font-medium hover:bg-ink hover:text-white transition-colors cursor-pointer"
                   >
                     Bespoke Inquiry →
@@ -471,6 +473,14 @@ export default function ExplorePage() {
       </main>
 
       <Footer />
+      {isInquiryOpen && (
+        <InquiryModal
+          isOpen={isInquiryOpen}
+          onClose={() => setIsInquiryOpen(false)}
+          defaultSubject="Bespoke Commission Inquiry"
+          defaultMessage="Hello, I would like to commission a bespoke De Flores creation."
+        />
+      )}
     </div>
   );
 }

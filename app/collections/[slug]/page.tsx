@@ -5,6 +5,9 @@ import { productMatchesCategory } from "../../../lib/api";
 import CollectionClient, { CollectionProduct } from "./CollectionClient";
 
 async function getCollectionProducts(slug: string, cat: Category | null): Promise<CollectionProduct[]> {
+  if (process.env.NEXT_OUTPUT_MODE === "export") {
+    return [];
+  }
   try {
     const dbRows = await sql`
       SELECT p.id, p.title, p.price, p.category, p.subcategory, p.badge, p.gender, p.occasion, p.fabric, p.craft, p.description,
@@ -98,10 +101,8 @@ export default async function CollectionPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [cat, allCategories] = await Promise.all([
-    getCategoryByKey(slug),
-    getCategories(),
-  ]);
+  const allCategories = await getCategories();
+  const cat = allCategories.find((c) => c.key.toLowerCase() === slug.toLowerCase()) || null;
 
   const products = await getCollectionProducts(slug, cat);
 

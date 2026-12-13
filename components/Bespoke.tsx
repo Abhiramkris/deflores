@@ -1,4 +1,7 @@
-import Link from "next/link";
+"use client";
+
+import { useState } from "react";
+import InquiryModal from "./InquiryModal";
 
 interface BespokeProps {
   eyebrow?: string;
@@ -15,6 +18,8 @@ export default function Bespoke({
   cta_text = "BOOK A CONSULTATION",
   note = "Consultations available in-studio and virtually.",
 }: BespokeProps) {
+  const [isInquiryOpen, setIsInquiryOpen] = useState(false);
+
   return (
     <section
       id="bespoke"
@@ -39,12 +44,13 @@ export default function Bespoke({
           </p>
 
           <div className="pt-2">
-            <Link
-              href="/contact/"
-              className="inline-block bg-ink text-white hover:bg-coral text-[14px] uppercase tracking-[0.18em] font-medium px-8 py-4 transition-colors duration-200"
+            <button
+              type="button"
+              onClick={() => setIsInquiryOpen(true)}
+              className="inline-block bg-ink text-white hover:bg-coral text-[14px] uppercase tracking-[0.18em] font-medium px-8 py-4 transition-colors duration-200 cursor-pointer"
             >
               {cta_text}
-            </Link>
+            </button>
           </div>
 
           <div className="w-full border-t border-line mt-4 pt-6">
@@ -54,6 +60,15 @@ export default function Bespoke({
           </div>
         </div>
       </div>
+
+      {isInquiryOpen && (
+        <InquiryModal
+          isOpen={isInquiryOpen}
+          onClose={() => setIsInquiryOpen(false)}
+          defaultSubject="Bespoke Consultation Request"
+          defaultMessage="Hello, I would like to schedule an in-studio or virtual consultation regarding a bespoke De Flores creation."
+        />
+      )}
     </section>
   );
 }
