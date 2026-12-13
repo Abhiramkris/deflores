@@ -651,16 +651,30 @@ export default function ProductClient({
                   <button
                     type="button"
                     onClick={() =>
+                      window.open(
+                        `https://wa.me/918848200541?text=${encodeURIComponent(
+                          `Hi DeFlores, I'd like to inquire about the "${product.title}" (${selectedColor || "Standard"}, Size: ${selectedSize || "Custom"}).`
+                        )}`
+                      )
+                    }
+                    className="w-full bg-ink text-white hover:bg-coral text-[13px] sm:text-[14px] uppercase tracking-[0.18em] font-medium px-8 py-4 transition-colors duration-200 flex items-center justify-center gap-3 cursor-pointer"
+                  >
+                    <span>Inquire via WhatsApp</span>
+                    <span>→</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
                       setInquiryModalState({
                         open: true,
                         subject: `Product Inquiry: ${product.title}`,
                         message: `Hi De Flores, I'd like to inquire about "${product.title}" (${selectedColor || "Standard"}, Size: ${selectedSize || "Custom"}).`,
                       })
                     }
-                    className="w-full bg-ink text-white hover:bg-coral text-[13px] sm:text-[14px] uppercase tracking-[0.18em] font-medium px-8 py-4 transition-colors duration-200 flex items-center justify-center gap-3 cursor-pointer"
+                    className="w-full border border-ink text-ink hover:bg-ink hover:text-white text-[12px] sm:text-[13px] uppercase tracking-[0.18em] font-medium px-8 py-3.5 transition-colors duration-200 flex items-center justify-center gap-3 cursor-pointer"
                   >
-                    <span>Inquire & Book Fitting</span>
-                    <span>→</span>
+                    <span>Request Callback &amp; Fitting</span>
                   </button>
 
                   <button
