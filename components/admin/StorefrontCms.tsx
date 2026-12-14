@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import type { CmsSchema, CmsSectionDef, CmsFieldDef, CmsHistoryItem } from "../../lib/cms";
 import HomepageVideoManager from "./HomepageVideoManager";
+import PatronTestimonialsManager from "./PatronTestimonialsManager";
 
 interface SectionMeta {
   content: Record<string, string | number | boolean>;
@@ -342,6 +343,12 @@ export default function StorefrontCms({ showNotification, actorEmail = "admin@de
           actorEmail={actorEmail}
           showNotification={showNotification}
           onSaved={() => reloadData("ramp_videos")}
+        />
+      ) : selectedSectionKey === "patrons" ? (
+        <PatronTestimonialsManager
+          actorEmail={actorEmail}
+          showNotification={showNotification}
+          onSaved={() => reloadData("patrons")}
         />
       ) : currentSectionSchema ? (
         <div className="bg-white border border-zinc-200 rounded-xl p-6 md:p-8 flex flex-col gap-8 shadow-xs">

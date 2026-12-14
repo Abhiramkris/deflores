@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { apiUrl } from "../lib/api";
 
 interface RampVideoProps {
   url?: string;
@@ -9,22 +10,63 @@ interface RampVideoProps {
   is_visible?: boolean;
 }
 
+const FALLBACK_VIDEO_ONE = "/ramp_video_1.mp4";
+
 export default function RampVideoOne({
-  url = "/ramp_video_1.mp4",
+  url = FALLBACK_VIDEO_ONE,
   eyebrow = "THE RAMP",
   title = "Couture in motion.",
   is_visible = true,
 }: RampVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  const [videoSrc, setVideoSrc] = useState(url || FALLBACK_VIDEO_ONE);
+  const [sectionEyebrow, setSectionEyebrow] = useState(eyebrow);
+  const [sectionTitle, setSectionTitle] = useState(title);
+  const [visible, setVisible] = useState(is_visible);
+
+  useEffect(() => {
+    const fetchLiveVideo = async () => {
+      try {
+        const res = await fetch(apiUrl("/api/admin/videos"));
+        const data = await res.json();
+        const v1 = data?.videos?.video_1;
+        if (data?.success && v1) {
+          if (v1.url) setVideoSrc(v1.url);
+          if (v1.eyebrow) setSectionEyebrow(v1.eyebrow);
+          if (v1.title) setSectionTitle(v1.title);
+          if (typeof v1.is_visible === "boolean") setVisible(v1.is_visible);
+        }
+      } catch {
+      }
+    };
+
+    fetchLiveVideo();
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
     video.muted = true;
+    video.load();
     video.play().catch(() => {});
-  }, [url]);
+
+    if (videoSrc !== FALLBACK_VIDEO_ONE) {
+      const checkTimer = setTimeout(() => {
+        if (video.readyState < 2) {
+          setVideoSrc(FALLBACK_VIDEO_ONE);
+        }
+      }, 3500);
+      return () => clearTimeout(checkTimer);
+    }
+  }, [videoSrc]);
+
+  const handleVideoError = () => {
+    if (videoSrc !== FALLBACK_VIDEO_ONE) {
+      setVideoSrc(FALLBACK_VIDEO_ONE);
+    }
+  };
 
   const toggleSound = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -38,7 +80,7 @@ export default function RampVideoOne({
     }
   };
 
-  if (is_visible === false) return null;
+  if (visible === false) return null;
 
   return (
     <section
@@ -47,13 +89,13 @@ export default function RampVideoOne({
     >
       <div className="max-w-[1280px] mx-auto px-6 min-[900px]:px-12 mb-8 text-center flex flex-col items-center gap-3">
         <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-grey">
-          {eyebrow}
+          {sectionEyebrow}
         </span>
         <h2
           id="ramp-one-heading"
           className="text-[clamp(28px,4vw,48px)] font-serif font-normal text-ink"
         >
-          {title}
+          {sectionTitle}
         </h2>
       </div>
 
@@ -64,12 +106,16 @@ export default function RampVideoOne({
         >
           <video
             ref={videoRef}
-            src={url || "/ramp_video_1.mp4"}
+            src={videoSrc}
             autoPlay
             loop
             playsInline
             muted={isMuted}
             preload="auto"
+            onError={handleVideoError}
+            onCanPlay={() => {
+              videoRef.current?.play().catch(() => {});
+            }}
             className="w-full h-full object-cover"
           />
 

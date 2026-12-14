@@ -123,7 +123,7 @@ export default async function HomePage() {
           <Testimonials
             eyebrow={typeof patrons.eyebrow === "string" ? patrons.eyebrow : undefined}
             title={typeof patrons.title === "string" ? patrons.title : undefined}
-            items={patronItems}
+            items={Array.isArray(patrons.cards) && patrons.cards.length > 0 ? patrons.cards : patronItems}
           />
         )}
         {journal.is_visible !== false && <Journal {...journal} />}

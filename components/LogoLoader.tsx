@@ -54,7 +54,7 @@ export default function LogoLoader() {
         isFading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      <div className="w-20 h-20 sm:w-28 sm:h-28 relative">
+      <div className="w-40 h-40 sm:w-56 sm:h-56 md:w-64 md:h-64 relative">
         <Image
           src="/logo.svg"
           alt="De Flores"

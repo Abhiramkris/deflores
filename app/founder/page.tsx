@@ -6,9 +6,9 @@ import Footer from "../../components/Footer";
 import { collectionHref } from "../../lib/api";
 
 export const metadata: Metadata = {
-  title: "The Founder — Anisree Sreeraj | De Flores Haute Couture",
+  title: "De Flores Haute Couture — Our Story & Founder | Athani, Cochin",
   description:
-    "Meet Anisree Sreeraj, Founder & Creative Head of De Flores Haute Couture in Athani, Cochin.",
+    "Discover the story and creative vision of De Flores Haute Couture in Athani, Cochin, founded by Anisree Sreeraj.",
 };
 
 export default function FounderPage() {
@@ -33,7 +33,7 @@ export default function FounderPage() {
             <div className="lg:col-span-5 relative aspect-[3/4.2] w-full bg-phBg overflow-hidden border border-line">
               <Image
                 src="/crop_white.png"
-                alt="Anisree Sreeraj - Founder of De Flores"
+                alt="De Flores Haute Couture Atelier"
                 fill
                 className="object-cover transition-all duration-700"
                 sizes="(max-width: 1024px) 100vw, 40vw"
@@ -41,10 +41,10 @@ export default function FounderPage() {
               />
               <div className="absolute bottom-5 left-5 right-5 bg-paper/95 backdrop-blur-md p-5 border border-line text-left">
                 <h2 className="font-serif text-lg font-normal text-ink">
-                  Anisree Sreeraj
+                  De Flores Haute Couture
                 </h2>
                 <p className="text-[10px] font-semibold text-coral uppercase tracking-[0.2em] mt-1">
-                  Founder & Creative Head
+                  Founded by Anisree Sreeraj · Cochin
                 </p>
               </div>
             </div>
@@ -52,7 +52,7 @@ export default function FounderPage() {
             <div className="lg:col-span-7 space-y-8 text-left">
               <div className="space-y-4">
                 <span className="text-[10px] font-semibold tracking-[0.25em] uppercase text-coral block">
-                  THE CREATIVE VISIONARY
+                  THE HOUSE OF DE FLORES
                 </span>
                 <h1 className="font-serif text-[clamp(32px,4.5vw,52px)] font-normal leading-tight text-ink">
                   Crafting Class,<br />Inspiring Royalty
@@ -62,13 +62,13 @@ export default function FounderPage() {
 
               <div className="space-y-5 text-[14px] sm:text-[15px] text-ink/85 leading-[1.8] font-light">
                 <p>
-                  Anisree Sreeraj is the founder and creative head of De Flores Haute Couture. An IT professional turned fashion designer, she took the leap into couture entrepreneurship to bring precision, bespoke fit, and contemporary elegance to customized dressmaking.
+                  De Flores Haute Couture was born in Athani, Cochin with a singular vision: to give every woman a wardrobe that feels unmistakably her own — designed from first sketch to final fitting, never merely selected off a rack.
                 </p>
                 <p>
-                  After beginning her fashion career designing ensembles for diverse celebrations, she focused on bespoke bridal outfits and occasion wear—building De Flores on an enduring love for textiles, pattern geometry, and personal craftsmanship.
+                  Founded by creative head Anisree Sreeraj, the atelier brings architectural precision, bespoke pattern geometry, and Indian heirloom handwork together across custom bridal lehengas, couture gowns, and contemporary luxury drapes.
                 </p>
                 <p>
-                  For Anisree, designing is an intimate dialogue. Every fabric—from pure Kanchipuram zari silks to hand-sequined tulle—is shaped with close attention to drape, posture, and detail so every woman feels unmistakably herself.
+                  Every De Flores commission begins as an intimate dialogue at our studio. From pure Kanchipuram zari silks and raw silk to hand-sequined tulle and organza, each textile is shaped to honour posture, movement, and timeless elegance.
                 </p>
               </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { apiUrl } from "../lib/api";
 
 interface RampVideoProps {
   url?: string;
@@ -9,22 +10,63 @@ interface RampVideoProps {
   is_visible?: boolean;
 }
 
+const FALLBACK_VIDEO_TWO = "/ramp_video_2.mp4";
+
 export default function RampVideoTwo({
-  url = "/ramp_video_2.mp4",
+  url = FALLBACK_VIDEO_TWO,
   eyebrow = "SECOND LOOK",
   title = "The runway, again.",
   is_visible = true,
 }: RampVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  const [videoSrc, setVideoSrc] = useState(url || FALLBACK_VIDEO_TWO);
+  const [sectionEyebrow, setSectionEyebrow] = useState(eyebrow);
+  const [sectionTitle, setSectionTitle] = useState(title);
+  const [visible, setVisible] = useState(is_visible);
+
+  useEffect(() => {
+    const fetchLiveVideo = async () => {
+      try {
+        const res = await fetch(apiUrl("/api/admin/videos"));
+        const data = await res.json();
+        const v2 = data?.videos?.video_2;
+        if (data?.success && v2) {
+          if (v2.url) setVideoSrc(v2.url);
+          if (v2.eyebrow) setSectionEyebrow(v2.eyebrow);
+          if (v2.title) setSectionTitle(v2.title);
+          if (typeof v2.is_visible === "boolean") setVisible(v2.is_visible);
+        }
+      } catch {
+      }
+    };
+
+    fetchLiveVideo();
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
     video.muted = true;
+    video.load();
     video.play().catch(() => {});
-  }, [url]);
+
+    if (videoSrc !== FALLBACK_VIDEO_TWO) {
+      const checkTimer = setTimeout(() => {
+        if (video.readyState < 2) {
+          setVideoSrc(FALLBACK_VIDEO_TWO);
+        }
+      }, 3500);
+      return () => clearTimeout(checkTimer);
+    }
+  }, [videoSrc]);
+
+  const handleVideoError = () => {
+    if (videoSrc !== FALLBACK_VIDEO_TWO) {
+      setVideoSrc(FALLBACK_VIDEO_TWO);
+    }
+  };
 
   const toggleSound = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -38,7 +80,7 @@ export default function RampVideoTwo({
     }
   };
 
-  if (is_visible === false) return null;
+  if (visible === false) return null;
 
   return (
     <section
@@ -47,13 +89,13 @@ export default function RampVideoTwo({
     >
       <div className="max-w-[1280px] mx-auto px-6 min-[900px]:px-12 mb-8 text-center flex flex-col items-center gap-3">
         <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-grey">
-          {eyebrow}
+          {sectionEyebrow}
         </span>
         <h2
           id="ramp-two-heading"
           className="text-[clamp(28px,4vw,48px)] font-serif font-normal text-ink"
         >
-          {title}
+          {sectionTitle}
         </h2>
       </div>
 
@@ -64,12 +106,16 @@ export default function RampVideoTwo({
         >
           <video
             ref={videoRef}
-            src={url || "/ramp_video_2.mp4"}
+            src={videoSrc}
             autoPlay
             loop
             playsInline
             muted={isMuted}
             preload="auto"
+            onError={handleVideoError}
+            onCanPlay={() => {
+              videoRef.current?.play().catch(() => {});
+            }}
             className="w-full h-full object-cover"
           />
 

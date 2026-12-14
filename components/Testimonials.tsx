@@ -37,9 +37,28 @@ export default function Testimonials({
   items,
 }: TestimonialsProps) {
   const [displayItems, setDisplayItems] = useState<PatronItem[]>(items || []);
+  const [sectionEyebrow, setSectionEyebrow] = useState(eyebrow);
+  const [sectionTitle, setSectionTitle] = useState(title);
+  const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     const fetchPatronReviews = async () => {
+      try {
+        const res = await fetch(apiUrl("/api/testimonials"));
+        const data = await res.json();
+        if (data?.success) {
+          if (typeof data.eyebrow === "string" && data.eyebrow) setSectionEyebrow(data.eyebrow);
+          if (typeof data.title === "string" && data.title) setSectionTitle(data.title);
+          if (typeof data.is_visible === "boolean") setIsVisible(data.is_visible);
+          if (Array.isArray(data.items) && data.items.length > 0) {
+            setDisplayItems(data.items);
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn("Failed to fetch CMS testimonials:", err);
+      }
+
       try {
         const res = await fetch(apiUrl("/api/products?patron=true"));
         const data = await res.json();
@@ -67,7 +86,7 @@ export default function Testimonials({
     fetchPatronReviews();
   }, []);
 
-  if (displayItems.length === 0) return null;
+  if (!isVisible || displayItems.length === 0) return null;
 
   return (
     <section
@@ -77,13 +96,13 @@ export default function Testimonials({
       <div className="max-w-[1280px] mx-auto px-6 min-[900px]:px-12 flex flex-col gap-12">
         <div className="flex flex-col items-start gap-3">
           <span className="text-[11px] uppercase tracking-[0.18em] font-medium text-grey">
-            {eyebrow}
+            {sectionEyebrow}
           </span>
           <h2
             id="testimonials-heading"
             className="font-serif text-[clamp(28px,4vw,48px)] font-normal text-ink"
           >
-            {title}
+            {sectionTitle}
           </h2>
         </div>
 
@@ -102,13 +121,14 @@ export default function Testimonials({
               className="flex flex-col justify-between gap-6 pt-6 min-[900px]:pt-0 border-t min-[900px]:border-t-0 min-[900px]:border-l border-line min-[900px]:first:border-l-0 min-[900px]:pl-8 min-[900px]:first:pl-0 group"
             >
               {item.image && (
-                <div className="relative aspect-[9/16] w-full max-h-[360px] overflow-hidden border border-line bg-phBg">
+                <div className="relative aspect-[3/4] w-full max-h-[380px] overflow-hidden border border-line bg-phBg">
                   <Image
                     src={item.image}
                     alt={item.title ? `${item.title} worn by ${item.author}` : "Patron creation"}
                     fill
                     sizes="(max-width: 900px) 100vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+                    unoptimized={typeof item.image === "string" && (item.image.startsWith("http") || item.image.startsWith("/uploads/"))}
                   />
                   {item.productId && (
                     <Link
