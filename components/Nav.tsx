@@ -121,7 +121,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
           aria-label="Primary navigation"
           className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 grid grid-cols-[1fr_auto_1fr] items-center"
         >
-          <div className="flex items-center justify-self-start">
+          <div className="flex items-center gap-1 sm:gap-2 justify-self-start">
             <button
               type="button"
               onClick={() => {
@@ -131,7 +131,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
               aria-expanded={isOpen}
               aria-controls="nav-notch-menu"
               aria-label="Toggle navigation menu"
-              className="flex items-center gap-2.5 py-2 pr-3 text-ink hover:text-coral transition-colors duration-200 cursor-pointer"
+              className="flex items-center gap-2.5 py-2 pr-2 text-ink hover:text-coral transition-colors duration-200 cursor-pointer"
             >
               <svg
                 width="20"
@@ -152,6 +152,19 @@ export default function Nav({ categories: propCategories }: NavProps) {
                 {isOpen ? "Close" : "Menu"}
               </span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsSearchOpen((prev) => !prev);
+                setIsOpen(false);
+              }}
+              aria-expanded={isSearchOpen}
+              aria-label="Search collections"
+              className="p-2 text-ink hover:text-coral transition-colors duration-200 cursor-pointer"
+            >
+              <SearchIcon />
+            </button>
           </div>
 
           <div className="justify-self-center text-center">
@@ -167,20 +180,7 @@ export default function Nav({ categories: propCategories }: NavProps) {
             </Link>
           </div>
 
-          <div className="flex items-center justify-end gap-2 sm:gap-4 justify-self-end">
-            <button
-              type="button"
-              onClick={() => {
-                setIsSearchOpen((prev) => !prev);
-                setIsOpen(false);
-              }}
-              aria-expanded={isSearchOpen}
-              aria-label="Search collections"
-              className="p-2 text-ink hover:text-coral transition-colors duration-200 cursor-pointer"
-            >
-              <SearchIcon />
-            </button>
-
+          <div className="flex items-center justify-end justify-self-end">
             <Link
               href="/explore/"
               onClick={() => {
