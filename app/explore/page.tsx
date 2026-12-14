@@ -195,39 +195,36 @@ export default function ExplorePage() {
             </div>
           </div>
 
-          <div className="pt-4 sm:pt-5 space-y-3">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-3 border-b border-line/70">
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-grey mr-1 shrink-0">
-                Department:
-              </span>
-              {DEPARTMENTS.map((dept) => {
-                const isSelected = selectedGender === dept;
-                return (
-                  <button
-                    key={dept}
-                    type="button"
-                    onClick={() => setSelectedGender(dept)}
-                    className={`px-3 sm:px-4 py-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.16em] font-medium transition-all cursor-pointer border ${
-                      isSelected
-                        ? "bg-ink text-white border-ink"
-                        : "bg-paper text-ink border-line hover:border-ink"
-                    }`}
-                  >
-                    {dept}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="pt-4 sm:pt-5 space-y-2.5">
+            <div className="flex flex-col xl:flex-row xl:items-center gap-2.5 pb-4 border-b border-line/70">
+              <div className="flex flex-wrap xl:flex-nowrap items-center gap-1.5 shrink-0">
+                {DEPARTMENTS.map((dept) => {
+                  const isSelected = selectedGender === dept;
+                  return (
+                    <button
+                      key={dept}
+                      type="button"
+                      onClick={() => setSelectedGender(dept)}
+                      className={`h-10 px-3 text-[10px] uppercase tracking-[0.14em] font-medium transition-all cursor-pointer border shrink-0 ${
+                        isSelected
+                          ? "bg-ink text-white border-ink"
+                          : "bg-paper text-ink border-line hover:border-ink"
+                      }`}
+                    >
+                      {dept}
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="flex flex-col lg:grid lg:grid-cols-12 gap-2.5 items-stretch lg:items-center">
-              <div className="lg:col-span-4 flex items-center gap-2">
-                <div className="relative flex-1">
+              <div className="flex items-center gap-2 flex-1 min-w-0">
+                <div className="relative flex-1 min-w-0">
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search silhouettes, fabrics, crafts..."
-                    className="w-full bg-white border border-line text-xs px-3.5 py-2.5 pl-9 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none placeholder:text-grey/70"
+                    className="w-full h-10 bg-white border border-line text-xs px-3.5 pl-9 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none placeholder:text-grey/70"
                   />
                   <svg
                     className="w-3.5 h-3.5 text-grey absolute left-3 top-3"
@@ -244,7 +241,7 @@ export default function ExplorePage() {
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen((prev) => !prev)}
-                  className={`lg:hidden shrink-0 px-3.5 py-2.5 border text-[10px] uppercase tracking-[0.16em] font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`xl:hidden h-10 shrink-0 px-3.5 border text-[10px] uppercase tracking-[0.16em] font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
                     mobileFiltersOpen || activeFiltersCount > 0
                       ? "border-ink bg-ink text-white"
                       : "border-line bg-white text-ink"
@@ -258,12 +255,12 @@ export default function ExplorePage() {
               <div
                 className={`${
                   mobileFiltersOpen ? "grid" : "hidden"
-                } lg:grid lg:col-span-8 grid-cols-2 lg:grid-cols-4 gap-2.5`}
+                } xl:flex xl:items-center grid-cols-2 sm:grid-cols-4 gap-2 shrink-0`}
               >
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
-                  className="w-full bg-white border border-line text-[11px] px-3 py-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
+                  className="w-full xl:w-[136px] h-10 bg-white border border-line text-[10px] px-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
                 >
                   <option value="All">Category: All</option>
                   {availableCategories.filter((c) => c !== "All").map((cat) => (
@@ -276,7 +273,7 @@ export default function ExplorePage() {
                 <select
                   value={selectedOccasion}
                   onChange={(e) => setSelectedOccasion(e.target.value)}
-                  className="w-full bg-white border border-line text-[11px] px-3 py-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
+                  className="w-full xl:w-[136px] h-10 bg-white border border-line text-[10px] px-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
                 >
                   <option value="All">Occasion: All</option>
                   {OCCASIONS.filter((o) => o !== "All").map((occ) => (
@@ -289,7 +286,7 @@ export default function ExplorePage() {
                 <select
                   value={selectedFabric}
                   onChange={(e) => setSelectedFabric(e.target.value)}
-                  className="w-full bg-white border border-line text-[11px] px-3 py-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
+                  className="w-full xl:w-[126px] h-10 bg-white border border-line text-[10px] px-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
                 >
                   <option value="All">Fabric: All</option>
                   {FABRICS.filter((f) => f !== "All").map((fab) => (
@@ -302,7 +299,7 @@ export default function ExplorePage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full bg-white border border-line text-[11px] px-3 py-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
+                  className="w-full xl:w-[134px] h-10 bg-white border border-line text-[10px] px-2.5 tracking-wider text-ink focus:outline-none focus:border-ink rounded-none cursor-pointer uppercase"
                 >
                   <option value="featured">Sort: Curated</option>
                   <option value="price-asc">Price: Low to High</option>
