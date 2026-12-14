@@ -84,15 +84,9 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
     if (prefersReducedMotion) return;
 
     let isVisible = false;
-    let cachedTop = 0;
-    let cachedHeight = 0;
-
-    const updateMetrics = () => {
-      if (!containerRef.current) return;
-      const rect = containerRef.current.getBoundingClientRect();
-      cachedTop = rect.top + window.scrollY;
-      cachedHeight = rect.height;
-    };
+    let rafLoopId: number | null = null;
+    let currentP = 0;
+    let targetP = 0;
 
     const apply = (p: number) => {
       const m = metricsRef.current;
@@ -101,20 +95,48 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
       const currentScale = 1 - p * (1 - m.targetScale);
       const currentX = m.initX + p * (m.targetLeft - m.initX);
       const currentY = m.initY + p * (m.targetTop - m.initY);
-      const textOpacity = p >= 0.7 ? 0 : 1 - p / 0.7;
-      const galleryOffset = (1 - p) * 80;
-      const galleryOpacity = Math.min(1, p * 2);
+      const textOpacity = p >= 0.65 ? 0 : 1 - p / 0.65;
+      const galleryOffset = (1 - p) * 56;
+      const galleryOpacity = Math.min(1, p * 2.2);
 
-      heroRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) scale(${currentScale})`;
-      textRef.current.style.opacity = `${textOpacity}`;
+      heroRef.current.style.transform = `translate3d(${currentX.toFixed(2)}px, ${currentY.toFixed(2)}px, 0) scale(${currentScale.toFixed(4)})`;
+      textRef.current.style.opacity = `${textOpacity.toFixed(3)}`;
 
       if (settledLabelRef.current) {
-        const labelOpacity = p < 0.7 ? 0 : (p - 0.7) / 0.3;
-        settledLabelRef.current.style.opacity = `${labelOpacity}`;
+        const labelOpacity = p < 0.65 ? 0 : (p - 0.65) / 0.35;
+        settledLabelRef.current.style.opacity = `${labelOpacity.toFixed(3)}`;
       }
 
-      galleryRef.current.style.transform = `translate3d(0, ${galleryOffset}px, 0)`;
-      galleryRef.current.style.opacity = `${galleryOpacity}`;
+      galleryRef.current.style.transform = `translate3d(0, ${galleryOffset.toFixed(2)}px, 0)`;
+      galleryRef.current.style.opacity = `${galleryOpacity.toFixed(3)}`;
+    };
+
+    const readProgress = () => {
+      if (!containerRef.current) return 0;
+      const rect = containerRef.current.getBoundingClientRect();
+      const totalScroll = rect.height - window.innerHeight;
+      if (totalScroll <= 0) return 0;
+      return Math.max(0, Math.min(1, -rect.top / totalScroll));
+    };
+
+    const tick = () => {
+      targetP = readProgress();
+      const diff = targetP - currentP;
+      if (Math.abs(diff) < 0.0008) {
+        currentP = targetP;
+        apply(currentP);
+        rafLoopId = null;
+        return;
+      }
+      currentP += diff * 0.18;
+      apply(currentP);
+      rafLoopId = requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (rafLoopId === null) {
+        rafLoopId = requestAnimationFrame(tick);
+      }
     };
 
     const compute = () => {
@@ -129,7 +151,7 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
         return;
       }
 
-      galleryRef.current.style.transform = "none";
+      galleryRef.current.style.transform = "translate3d(0, 0, 0)";
 
       const stickyRect = stickyRef.current.getBoundingClientRect();
       const slotRect = slotRef.current.getBoundingClientRect();
@@ -170,26 +192,14 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
         ready: true,
       };
 
-      updateMetrics();
-      const totalScroll = cachedHeight - window.innerHeight;
-      const currentScroll = window.scrollY - cachedTop;
-      const p = totalScroll > 0 ? Math.max(0, Math.min(1, currentScroll / totalScroll)) : 0;
-      apply(p);
+      targetP = readProgress();
+      currentP = targetP;
+      apply(currentP);
     };
 
-    let ticking = false;
     const onScroll = () => {
       if (!isVisible) return;
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          const totalScroll = cachedHeight - window.innerHeight;
-          const currentScroll = window.scrollY - cachedTop;
-          const p = totalScroll > 0 ? Math.max(0, Math.min(1, currentScroll / totalScroll)) : 0;
-          apply(p);
-          ticking = false;
-        });
-        ticking = true;
-      }
+      startLoop();
     };
 
     const observer = new IntersectionObserver(
@@ -197,11 +207,13 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
         const entry = entries[0];
         isVisible = entry ? entry.isIntersecting : false;
         if (isVisible) {
-          updateMetrics();
-          onScroll();
+          startLoop();
+        } else if (rafLoopId !== null) {
+          cancelAnimationFrame(rafLoopId);
+          rafLoopId = null;
         }
       },
-      { rootMargin: "200px 0px" }
+      { rootMargin: "250px 0px" }
     );
 
     if (containerRef.current) {
@@ -216,6 +228,7 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
     return () => {
       observer.disconnect();
       cancelAnimationFrame(rafId);
+      if (rafLoopId !== null) cancelAnimationFrame(rafLoopId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", compute);
     };
@@ -275,7 +288,7 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
       ref={containerRef}
       id="featured-gallery"
       aria-label="Featured Gallery"
-      style={{ height: "240vh" }}
+      style={{ height: "200vh" }}
       className="relative w-full bg-paper border-t border-line"
     >
       <div
@@ -284,36 +297,26 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
       >
         <div
           ref={galleryRef}
-          style={{ willChange: "transform, opacity" }}
+          style={{
+            willChange: "transform, opacity",
+            contain: "layout style paint",
+            backfaceVisibility: "hidden",
+          }}
           className="absolute inset-0 pt-20 sm:pt-24 px-4 sm:px-6 md:px-12 overflow-hidden"
         >
-          <div className="columns-2 md:columns-3 lg:columns-4 gap-3 sm:gap-4 max-w-[1400px] mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 max-w-[1400px] mx-auto">
             <div
               ref={slotRef}
               id="target-slot"
-              className="aspect-[4/5] mb-3 sm:mb-4 bg-transparent break-inside-avoid"
+              className="aspect-[4/5] bg-transparent"
             />
-            <div className="mb-3 sm:mb-4 break-inside-avoid">
-              <Placeholder ratio="1/1" label="SILHOUETTE" src={img1} />
-            </div>
-            <div className="mb-3 sm:mb-4 break-inside-avoid">
-              <Placeholder ratio="3/4" label="TEXTURE" src={img2} />
-            </div>
-            <div className="mb-3 sm:mb-4 break-inside-avoid">
-              <Placeholder ratio="4/5" label="ARCHIVE" src={img3} />
-            </div>
-            <div className="mb-3 sm:mb-4 break-inside-avoid">
-              <Placeholder ratio="2/3" label="DETAIL" src={img4} />
-            </div>
-            <div className="mb-3 sm:mb-4 break-inside-avoid">
-              <Placeholder ratio="3/4" label="CRAFT" src={img5} />
-            </div>
-            <div className="mb-3 sm:mb-4 break-inside-avoid">
-              <Placeholder ratio="4/5" label="HERITAGE" src={img6} />
-            </div>
-            <div className="mb-3 sm:mb-4 break-inside-avoid">
-              <Placeholder ratio="1/1" label="RUNWAY" src={img7} />
-            </div>
+            <Placeholder ratio="4/5" label="SILHOUETTE" src={img1} />
+            <Placeholder ratio="4/5" label="TEXTURE" src={img2} />
+            <Placeholder ratio="4/5" label="ARCHIVE" src={img3} />
+            <Placeholder ratio="4/5" label="DETAIL" src={img4} />
+            <Placeholder ratio="4/5" label="CRAFT" src={img5} />
+            <Placeholder ratio="4/5" label="HERITAGE" src={img6} />
+            <Placeholder ratio="4/5" label="RUNWAY" src={img7} />
           </div>
         </div>
 
@@ -327,6 +330,8 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
               backgroundColor: "var(--phBg)",
               transformOrigin: "0 0",
               willChange: "transform",
+              contain: "layout style paint",
+              backfaceVisibility: "hidden",
             }}
             className="flex items-center justify-center pointer-events-none overflow-hidden"
           >
@@ -336,6 +341,7 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
                 alt={eyebrowText}
                 fill
                 priority
+                decoding="async"
                 sizes="100vw"
                 className="object-cover object-center select-none"
                 unoptimized={heroSrc.startsWith("/uploads/") || heroSrc.startsWith("http")}
@@ -344,6 +350,7 @@ export default function FeaturedGallery(props: FeaturedGalleryProps = {}) {
 
             <div
               ref={textRef}
+              style={{ willChange: "opacity" }}
               className="absolute inset-0 flex flex-col items-center justify-center text-center text-white px-4 sm:px-6 z-10"
             >
               <div className="absolute inset-0 bg-black/45 pointer-events-none" />
