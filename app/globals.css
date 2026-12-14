@@ -10,6 +10,8 @@
   --phBg: #D9D4CF;
   --font-display: Georgia, "Times New Roman", serif;
   --font-ui: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --animate-notch-drop: notchDrop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-mobile-slide: mobileSlideDown 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @theme {
@@ -22,6 +24,8 @@
   --color-phBg: #D9D4CF;
   --font-display: Georgia, "Times New Roman", serif;
   --font-ui: -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --animate-notch-drop: notchDrop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-mobile-slide: mobileSlideDown 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 html,
@@ -238,9 +242,34 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-peek {
+  .animate-peek,
+  .animate-notch-drop,
+  .animate-mobile-slide {
     animation: none;
     transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes notchDrop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mobileSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
