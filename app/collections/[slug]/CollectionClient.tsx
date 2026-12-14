@@ -150,7 +150,7 @@ export default function CollectionClient({
     <>
       <Nav categories={activeCategories} />
       <main className="min-h-screen bg-paper text-ink pb-24">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 min-[900px]:px-12 pt-4 sm:pt-6 pb-2">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-4 sm:pt-6 pb-2">
           <div className="flex items-center gap-2 text-[10px] uppercase tracking-widest text-grey">
             <Link href="/" className="hover:text-ink transition-colors">
               Home
@@ -164,7 +164,7 @@ export default function CollectionClient({
           </div>
         </div>
 
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 min-[900px]:px-12 space-y-12">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-12">
           <div className="border-b border-line pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <span className="text-[10px] font-bold tracking-widest uppercase text-grey block mb-1">
@@ -190,20 +190,20 @@ export default function CollectionClient({
             </div>
           ) : products.length > 0 ? (
             <section aria-labelledby="collection-creations-heading" className="space-y-8">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                 {products.map((product) => (
                   <Link
                     key={product.id}
                     href={productHref(product.id)}
-                    className="group border border-line bg-paper flex flex-col overflow-hidden hover:border-ink transition-all duration-300"
+                    className="group border border-line bg-white flex flex-col overflow-hidden hover:border-ink transition-all duration-300 shadow-2xs hover:shadow-md"
                   >
-                    <div className="relative aspect-[9/16] w-full bg-phBg overflow-hidden border-b border-line">
+                    <div className="relative aspect-[3/4] w-full bg-phBg overflow-hidden border-b border-line">
                       <Image
                         src={product.image}
                         alt={product.title}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover object-top group-hover:scale-105 transition-transform duration-700 ease-out"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         unoptimized={typeof product.image === "string" && (product.image.startsWith("http") || product.image.startsWith("/uploads/"))}
                       />
                       <div className="absolute top-3 left-3 bg-paper/95 text-ink text-[9px] font-bold tracking-widest uppercase px-2.5 py-1 border border-line backdrop-blur-xs">
