@@ -1,9 +1,31 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Category } from "../lib/categories";
 import { apiUrl, collectionHref } from "../lib/api";
+import InquiryModal from "./InquiryModal";
+
+function PhoneIcon() {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
+      />
+    </svg>
+  );
+}
 
 function SearchIcon() {
   return (
@@ -37,7 +59,10 @@ interface NavProps {
 export default function Nav({ categories: propCategories }: NavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [isCallModalOpen, setIsCallModalOpen] = useState(false);
   const [clientCategories, setClientCategories] = useState<Category[]>([]);
+  const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const categoriesList =
     clientCategories.length > 0
@@ -60,6 +85,22 @@ export default function Nav({ categories: propCategories }: NavProps) {
     };
 
     fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolling(true);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+      scrollTimerRef.current = setTimeout(() => {
+        setIsScrolling(false);
+      }, 700);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
+    };
   }, []);
 
   return (
@@ -304,12 +345,32 @@ export default function Nav({ categories: propCategories }: NavProps) {
         )}
       </header>
 
-      <Link
-        href="/explore/"
-        className="fixed bottom-5 right-5 z-40 bg-ink text-white hover:bg-coral border border-ink hover:border-coral transition-colors duration-200 px-5 py-3 text-[10px] uppercase tracking-[0.22em] font-medium shadow-[0_10px_30px_rgba(26,26,26,0.22)]"
+      <button
+        type="button"
+        onClick={() => setIsCallModalOpen(true)}
+        aria-label="Book a Call"
+        className={`fixed bottom-5 right-5 z-40 bg-coral text-white hover:bg-ink border border-coral hover:border-ink flex items-center justify-center shadow-[0_10px_30px_rgba(26,26,26,0.22)] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer ${
+          isScrolling ? "px-3.5 py-3.5 gap-0" : "px-5 py-3.5 gap-2.5"
+        }`}
       >
-        Explore Collection →
-      </Link>
+        <PhoneIcon />
+        <span
+          className={`text-[10px] uppercase tracking-[0.2em] font-medium whitespace-nowrap overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isScrolling ? "max-w-0 opacity-0" : "max-w-[140px] opacity-100"
+          }`}
+        >
+          Book a Call
+        </span>
+      </button>
+
+      {isCallModalOpen && (
+        <InquiryModal
+          isOpen={isCallModalOpen}
+          onClose={() => setIsCallModalOpen(false)}
+          defaultSubject="Atelier Call Request"
+          defaultMessage="Hello, I would like to book a private call with a De Flores stylist."
+        />
+      )}
     </>
   );
 }
