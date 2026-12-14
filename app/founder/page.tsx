@@ -32,10 +32,10 @@ export default function FounderPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 md:gap-16 items-center">
             <div className="lg:col-span-5 relative aspect-[3/4.2] w-full bg-phBg overflow-hidden border border-line">
               <Image
-                src="/crop_white.png"
+                src="/founder.jpg"
                 alt="De Flores Haute Couture Atelier"
                 fill
-                className="object-cover transition-all duration-700"
+                className="object-cover object-top transition-all duration-700"
                 sizes="(max-width: 1024px) 100vw, 40vw"
                 priority
               />

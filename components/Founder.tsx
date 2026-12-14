@@ -18,7 +18,7 @@ export default function Founder({
   signature = "— De Flores Haute Couture, Cochin",
   cta_text = "EXPLORE DE FLORES →",
   cta_link = "/explore",
-  image = "",
+  image = "/founder.jpg",
 }: FounderProps) {
   return (
     <section
@@ -57,8 +57,8 @@ export default function Founder({
             </div>
           </div>
 
-          <div className="hidden min-[900px]:block w-full">
-            <Placeholder ratio="3/4" label="DE FLORES ATELIER" src={image} />
+          <div className="w-full">
+            <Placeholder ratio="3/4" label="DE FLORES ATELIER" src={image || "/founder.jpg"} focalPoint="top" />
           </div>
         </div>
       </div>

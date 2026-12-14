@@ -277,6 +277,22 @@ export default function Nav({ categories: propCategories }: NavProps) {
                         </div>
                       );
                     })}
+
+                    <div className="space-y-1.5">
+                      <Link
+                        href="/kids-wear/"
+                        onClick={() => setIsOpen(false)}
+                        className="text-[12px] uppercase tracking-[0.18em] font-medium text-ink hover:text-coral transition-colors inline-flex items-center gap-2"
+                      >
+                        <span>Kids Wear</span>
+                        <span className="bg-coral text-white text-[8px] uppercase tracking-[0.16em] px-1.5 py-0.5 font-semibold">
+                          New
+                        </span>
+                      </Link>
+                      <p className="text-[10px] uppercase tracking-wider text-grey">
+                        Launching Soon · Join Waitlist
+                      </p>
+                    </div>
                   </div>
                 </div>
 
