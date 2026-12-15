@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
 import { getHomepageData, saveSectionData } from "../../../../lib/cms";
+import { getAuthenticatedAdmin } from "../../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const data = await getHomepageData();
     const defaultRamp = {
@@ -30,6 +35,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { video_1, video_2, actorEmail } = body;

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { getAllCmsDataWithDrafts, saveSectionData } from "../../../../lib/cms";
+import { getAuthenticatedAdmin } from "../../../../lib/auth";
 
 export async function GET() {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const data = await getAllCmsDataWithDrafts();
     return NextResponse.json({ success: true, ...data });
@@ -13,6 +18,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { sectionKey, content, status, actorEmail } = body;

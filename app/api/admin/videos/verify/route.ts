@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
+import { getAuthenticatedAdmin } from "../../../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const rawUrl = typeof body?.url === "string" ? body.url.trim() : "";

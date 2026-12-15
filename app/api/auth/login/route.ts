@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../../lib/db";
 import {
+  checkRateLimit,
   ensureAdminAuthSchema,
   isSuperAdminEmail,
   verifyPassword,
@@ -16,6 +17,14 @@ export async function POST(request: Request) {
     const body = await request.json();
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body?.password === "string" ? body.password : "";
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+    if (!checkRateLimit(`login:${ip}:${email}`, 10, 15 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many login attempts. Please try again in 15 minutes." },
+        { status: 429 }
+      );
+    }
 
     if (!email || !password) {
       return NextResponse.json(

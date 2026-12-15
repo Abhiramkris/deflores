@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../../lib/db";
-import { sendResendEmail } from "../../../../lib/auth";
+import { getAuthenticatedAdmin, sendResendEmail } from "../../../../lib/auth";
 
 export async function GET() {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const logs = await sql`
       SELECT id, actor_email as actorEmail, action_type as actionType, description, metadata, created_at as createdAt
@@ -138,6 +142,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { action, email, subject, html, actorEmail } = body;

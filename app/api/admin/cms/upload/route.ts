@@ -4,8 +4,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { createClient } from "@supabase/supabase-js";
 import { getMasterSchema } from "../../../../../lib/cms";
-import { ADMIN_COOKIE_NAME, verifySessionToken } from "../../../../../lib/jwt";
-import { cookies } from "next/headers";
+import { getAuthenticatedAdmin } from "../../../../../lib/auth";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -15,16 +14,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
-  const cookieStore = await cookies();
-  const tokenCookie = cookieStore.get(ADMIN_COOKIE_NAME);
-  if (!tokenCookie) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  try {
-    await verifySessionToken(tokenCookie.value);
-  } catch {
-    return NextResponse.json({ error: "Invalid Session" }, { status: 401 });
   }
 
   let formData: FormData;

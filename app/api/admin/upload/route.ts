@@ -4,8 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { promises as fs } from "fs";
 import path from "path";
-import { cookies } from "next/headers";
-import { ADMIN_COOKIE_NAME, verifySessionToken } from "../../../../lib/jwt";
+import { getAuthenticatedAdmin } from "../../../../lib/auth";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -61,21 +60,11 @@ async function processAndUploadFile(file: File, type: string, index: number): Pr
 }
 
 export async function POST(request: Request) {
-  const cookieStore = await cookies();
-  const tokenCookie = cookieStore.get(ADMIN_COOKIE_NAME);
-  if (!tokenCookie) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-
-  let authEmail = "admin@deflores.com";
-  try {
-    const verified = await verifySessionToken(tokenCookie.value);
-    if (verified.email) {
-      authEmail = verified.email;
-    }
-  } catch {
-    return NextResponse.json({ error: "Invalid Session" }, { status: 401 });
-  }
+  const authEmail = session.email;
 
   let formData: FormData;
   try {

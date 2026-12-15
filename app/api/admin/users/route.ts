@@ -4,6 +4,7 @@ import {
   ensureAdminAuthSchema,
   generateResetToken,
   getAuthenticatedAdmin,
+  getSafeAppOrigin,
   hashPassword,
   isSuperAdminEmail,
   sendResendEmail,
@@ -84,10 +85,7 @@ export async function POST(request: Request) {
             reset_token_expires = EXCLUDED.reset_token_expires
       `;
 
-      const origin =
-        request.headers.get("origin") ||
-        process.env.NEXT_PUBLIC_APP_URL ||
-        "https://deflores-mu.vercel.app";
+      const origin = getSafeAppOrigin(request);
       const setupUrl = `${origin.replace(/\/$/, "")}/admin/login?resetToken=${encodeURIComponent(
         rawToken
       )}&email=${encodeURIComponent(email)}`;

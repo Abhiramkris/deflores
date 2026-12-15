@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../lib/db";
+import { getAuthenticatedAdmin } from "../../../lib/auth";
 import {
   getCategories,
   saveFallbackCategories,
@@ -22,6 +23,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { action, categoryKey, title, tag, image, description, subcategories, categories } = body;

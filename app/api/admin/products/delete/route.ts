@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../../../lib/db";
+import { getAuthenticatedAdmin } from "../../../../../lib/auth";
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const { ids, email } = await request.json();
 

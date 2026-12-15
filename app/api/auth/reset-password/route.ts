@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../../lib/db";
 import {
+  checkRateLimit,
   ensureAdminAuthSchema,
   generateResetToken,
+  getSafeAppOrigin,
   hashPassword,
   hashResetToken,
   sendResendEmail,
@@ -18,6 +20,14 @@ export async function POST(request: Request) {
     const body = await request.json();
     const action = typeof body?.action === "string" ? body.action : "request";
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+
+    if (!checkRateLimit(`reset:${ip}:${action}`, 8, 15 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many reset requests. Please try again later." },
+        { status: 429 }
+      );
+    }
 
     if (!email) {
       return NextResponse.json({ error: "Email address is required." }, { status: 400 });
@@ -30,10 +40,7 @@ export async function POST(request: Request) {
 
       if (rows.length > 0) {
         const { rawToken, tokenHash } = generateResetToken();
-        const origin =
-          request.headers.get("origin") ||
-          process.env.NEXT_PUBLIC_APP_URL ||
-          "https://deflores-mu.vercel.app";
+        const origin = getSafeAppOrigin(request);
         const resetUrl = `${origin.replace(/\/$/, "")}/admin/login?resetToken=${encodeURIComponent(
           rawToken
         )}&email=${encodeURIComponent(email)}`;

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { rollbackSectionData } from "../../../../../lib/cms";
+import { getAuthenticatedAdmin } from "../../../../../lib/auth";
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const { historyId, actorEmail } = body;

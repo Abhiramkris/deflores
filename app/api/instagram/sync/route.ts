@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../../lib/db";
+import { getAuthenticatedAdmin } from "../../../../lib/auth";
 
 const DEFAULT_POSTS = [
   {
@@ -154,6 +155,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const session = await getAuthenticatedAdmin();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
   try {
     const body = await request.json().catch(() => ({}));
     const { handle, accessToken } = body;

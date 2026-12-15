@@ -8,6 +8,47 @@ export const SUPER_ADMIN_EMAILS = new Set([
   "kabhiram67@gmail.com",
 ]);
 
+const TRUSTED_APP_ORIGINS = new Set([
+  "https://deflores-mu.vercel.app",
+  "https://deflorescouture.com",
+  "https://www.deflorescouture.com",
+  "https://test.deflorescouture.com",
+]);
+
+export function getSafeAppOrigin(request: Request): string {
+  const origin = request.headers.get("origin");
+  if (origin) {
+    if (TRUSTED_APP_ORIGINS.has(origin)) return origin;
+    if (
+      process.env.NODE_ENV !== "production" &&
+      (origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:"))
+    ) {
+      return origin;
+    }
+  }
+  return process.env.NEXT_PUBLIC_APP_URL || "https://deflores-mu.vercel.app";
+}
+
+const rateLimitStore = new Map<string, { count: number; resetAt: number }>();
+
+export function checkRateLimit(
+  key: string,
+  maxAttempts = 10,
+  windowMs = 15 * 60 * 1000
+): boolean {
+  const now = Date.now();
+  const entry = rateLimitStore.get(key);
+  if (!entry || now > entry.resetAt) {
+    rateLimitStore.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxAttempts) {
+    return false;
+  }
+  entry.count += 1;
+  return true;
+}
+
 export function isSuperAdminEmail(email: string): boolean {
   return SUPER_ADMIN_EMAILS.has(email.trim().toLowerCase());
 }
