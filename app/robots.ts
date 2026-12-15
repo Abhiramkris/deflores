@@ -10,7 +10,13 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/admin/", "/api/"],
       },
+      {
+        userAgent: ["GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"],
+        allow: ["/", "/llms.txt", "/ai.md"],
+        disallow: ["/admin/", "/api/"],
+      },
     ],
     sitemap: "https://deflorescouture.com/sitemap.xml",
+    host: "https://deflorescouture.com",
   };
 }

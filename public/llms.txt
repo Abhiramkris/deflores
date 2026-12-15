@@ -1,0 +1,19 @@
+# De Flores Haute Couture
+
+> Bespoke bridal and luxury occasion-wear atelier in Athani, Cochin, Kerala, India. Founded by Anisree Sreeraj.
+
+## Key Pages
+- [Home](https://deflorescouture.com/): Atelier showcase, curated collections, runway films, and patron reviews.
+- [Explore Archive](https://deflorescouture.com/explore/): Full searchable and filterable couture catalog.
+- [Collections](https://deflorescouture.com/collections/): Bridal Lehengas, Couture Gowns, Heritage Sarees, Party Wear, and Menswear.
+- [Kids Wear](https://deflorescouture.com/kids-wear/): Upcoming Kids Wear launch priority waitlist.
+- [About Us](https://deflorescouture.com/about/): Brand story, made-to-measure philosophy, and Cochin studio details.
+- [The Founder](https://deflorescouture.com/founder/): The House of De Flores and founder Anisree Sreeraj.
+- [Journal & Runway](https://deflorescouture.com/blog/): Runway coverage, craftsmanship studies, and atelier news.
+- [Atelier Gallery](https://deflorescouture.com/gallery/): Curated lookbook and editorial imagery.
+- [Contact & Appointments](https://deflorescouture.com/contact/): Book an in-studio or virtual consultation.
+
+## Machine-Readable Endpoints
+- [AI Overview (ai.md)](https://deflorescouture.com/ai.md)
+- [Sitemap](https://deflorescouture.com/sitemap.xml)
+- [Robots](https://deflorescouture.com/robots.txt)
