@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { sql } from "../../../lib/db";
-import { Resend } from "resend";
-
-const resend = new Resend(process.env.RESEND_API_KEY || "re_dummykey123");
+import { sendResendEmail } from "../../../../lib/auth";
 
 export async function GET() {
   try {
@@ -182,15 +180,14 @@ export async function POST(request: Request) {
 
       if (process.env.RESEND_API_KEY) {
         for (const recipient of emailsList) {
-          await resend.emails.send({
-            from: "de flores Haute Couture <onboarding@resend.dev>",
-            to: recipient,
-            subject: subject,
-            html: html,
+          await sendResendEmail({
+            to: String(recipient),
+            subject: String(subject),
+            html: String(html),
           });
         }
       } else {
-        console.log(`[LOCAL DEV] Simulated Resend email campaign to ${emailsList.length} subscribers: "${subject}"`);
+        return NextResponse.json({ error: "RESEND_API_KEY is not configured" }, { status: 500 });
       }
 
       await sql`

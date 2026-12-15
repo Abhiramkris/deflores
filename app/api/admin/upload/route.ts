@@ -4,8 +4,8 @@ import { createClient } from "@supabase/supabase-js";
 import sharp from "sharp";
 import { promises as fs } from "fs";
 import path from "path";
-import { jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { ADMIN_COOKIE_NAME, verifySessionToken } from "../../../../lib/jwt";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -13,9 +13,6 @@ export const maxDuration = 60;
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const supabase = supabaseUrl && supabaseServiceKey ? createClient(supabaseUrl, supabaseServiceKey) : null;
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "deflores_haute_couture_secret_secure_key_123"
-);
 
 async function processAndUploadFile(file: File, type: string, index: number): Promise<{ url: string; filename: string; aspect: number }> {
   const arrayBuffer = await file.arrayBuffer();
@@ -65,16 +62,16 @@ async function processAndUploadFile(file: File, type: string, index: number): Pr
 
 export async function POST(request: Request) {
   const cookieStore = await cookies();
-  const tokenCookie = cookieStore.get("admin_token");
+  const tokenCookie = cookieStore.get(ADMIN_COOKIE_NAME);
   if (!tokenCookie) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   let authEmail = "admin@deflores.com";
   try {
-    const verified = await jwtVerify(tokenCookie.value, JWT_SECRET);
-    if (verified.payload && typeof verified.payload.email === "string") {
-      authEmail = verified.payload.email;
+    const verified = await verifySessionToken(tokenCookie.value);
+    if (verified.email) {
+      authEmail = verified.email;
     }
   } catch {
     return NextResponse.json({ error: "Invalid Session" }, { status: 401 });

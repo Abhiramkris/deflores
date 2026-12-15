@@ -28,7 +28,7 @@ export default function RampVideoOne({
   useEffect(() => {
     const fetchLiveVideo = async () => {
       try {
-        const res = await fetch(apiUrl("/api/admin/videos"));
+        const res = await fetch(apiUrl("/api/videos"));
         const data = await res.json();
         const v1 = data?.videos?.video_1;
         if (data?.success && v1) {

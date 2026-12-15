@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { jwtVerify } from "jose";
-
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "deflores_haute_couture_secret_secure_key_123"
-);
+import { ADMIN_COOKIE_NAME, verifySessionToken } from "./lib/jwt";
 
 const ALLOWED_ORIGINS = new Set([
   "http://test.deflorescouture.com",
@@ -47,9 +43,9 @@ export async function middleware(request: NextRequest) {
 
   if (
     (pathname.startsWith("/admin") && pathname !== "/admin/login") ||
-    (pathname.startsWith("/api/admin") && pathname !== "/api/auth/otp")
+    pathname.startsWith("/api/admin")
   ) {
-    const tokenCookie = request.cookies.get("admin_token");
+    const tokenCookie = request.cookies.get(ADMIN_COOKIE_NAME);
 
     if (!tokenCookie) {
       if (isApiRoute) {
@@ -59,7 +55,7 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      await jwtVerify(tokenCookie.value, JWT_SECRET);
+      await verifySessionToken(tokenCookie.value);
       const res = NextResponse.next();
       return isApiRoute ? applyCorsHeaders(res, origin) : res;
     } catch {
@@ -67,7 +63,7 @@ export async function middleware(request: NextRequest) {
         return applyCorsHeaders(NextResponse.json({ error: "Invalid Session" }, { status: 401 }), origin);
       }
       const response = NextResponse.redirect(new URL("/admin/login", request.url));
-      response.cookies.delete("admin_token");
+      response.cookies.delete(ADMIN_COOKIE_NAME);
       return response;
     }
   }
