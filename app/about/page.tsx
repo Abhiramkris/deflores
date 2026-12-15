@@ -119,10 +119,10 @@ export default function AboutPage() {
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-white border border-line p-8 sm:p-12">
             <div className="lg:col-span-5 relative aspect-[4/5] w-full bg-phBg border border-line overflow-hidden">
               <Image
-                src="/crop_white.png"
+                src="/founder.jpg"
                 alt="Anisree Sreeraj - Founder of De Flores Haute Couture"
                 fill
-                className="object-cover"
+                className="object-cover object-top"
                 sizes="(max-width: 1024px) 100vw, 40vw"
               />
             </div>
